@@ -5,6 +5,7 @@ import { runBrowserUse } from "./browser-use";
 import { generateWithModelGateway } from "./model-gateway";
 import { createGitHubIssue, getRepositoryStatus } from "./github-adapter";
 import { getConnectionStatus } from "./connections";
+import { executeTask } from "./task-runner";
 import { deleteTaskForUser, listTasksForUser, upsertTaskForUser } from "./db";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
@@ -46,6 +47,12 @@ export const appRouter = router({
       .mutation(({ ctx, input }) =>
         deleteTaskForUser(ctx.user.id, input.clientId)
       ),
+    execute: protectedProcedure.input(z.object({
+      clientId: z.string().min(1).max(64),
+      title: z.string().min(1).max(500),
+      detail: z.string().max(5000),
+      channel: z.string().min(1).max(64),
+    })).mutation(({ ctx, input }) => executeTask(ctx.user.id, input)),
   }),
   browserUse: router({
     run: protectedProcedure
