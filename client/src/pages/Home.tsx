@@ -203,6 +203,7 @@ function ToolRow({
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
+  const connectionsQuery = trpc.connections.status.useQuery();
   const taskQuery = trpc.tasks.list.useQuery(undefined, {
     enabled: isAuthenticated,
     retry: false,
@@ -210,6 +211,8 @@ export default function Home() {
   });
   const taskUpsert = trpc.tasks.upsert.useMutation();
   const upsertTask = taskUpsert.mutateAsync;
+  const connectionState = (key: "modelGateway" | "browserUse" | "github" | "telegram") =>
+    connectionsQuery.data?.[key] ? "آماده" : "غیرفعال";
   const [tasks, setTasks] = useState<Task[]>(loadLocalTasks);
   const [prompt, setPrompt] = useState("");
   const [activeNav, setActiveNav] = useState("اتاق فرمان");
@@ -472,10 +475,10 @@ export default function Home() {
               <div className="panel-heading"><div><p className="section-kicker">SYSTEM MAP</p><h2>نقشه سیستم</h2></div><span className="system-health"><span /> سالم</span></div>
               <div className="system-core"><div className="core-ring"><div className="core-inner"><Bot size={25} /><span>H</span></div></div><div><strong>Hermes Agent</strong><span>مدیریت وظایف و تصمیم‌ها</span></div></div>
               <div className="tool-list">
-                <ToolRow icon={<Cpu size={17} />} name="Model gateway" detail="قابل تعویض · بدون قفل سرویس" state="آماده" tone="purple" />
-                <ToolRow icon={<Globe2 size={17} />} name="Browser Use" detail="اجرای امن گردش‌کارهای وب" state="آماده" tone="blue" />
-                <ToolRow icon={<Github size={17} />} name="GitHub" detail="کد، نسخه‌بندی و مشارکت" state="متصل" tone="orange" />
-                <ToolRow icon={<MessageCircle size={17} />} name="Telegram" detail="ورودی پیام و اعلان‌ها" state="در صف" tone="green" />
+                <ToolRow icon={<Cpu size={17} />} name="Model gateway" detail="قابل تعویض · بدون قفل سرویس" state={connectionState("modelGateway")} tone="purple" />
+                <ToolRow icon={<Globe2 size={17} />} name="Browser Use" detail="اجرای امن گردش‌کارهای وب" state={connectionState("browserUse")} tone="blue" />
+                <ToolRow icon={<Github size={17} />} name="GitHub" detail="کد، نسخه‌بندی و مشارکت" state={connectionState("github")} tone="orange" />
+                <ToolRow icon={<MessageCircle size={17} />} name="Telegram" detail="ورودی پیام و اعلان‌ها" state={connectionState("telegram")} tone="green" />
               </div>
               <button className="manage-connections" onClick={() => handleNav("اتصال‌ها")}><Settings2 size={16} /> مدیریت اتصال‌ها <ChevronLeft size={15} /></button>
             </section>

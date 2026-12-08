@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { runBrowserUse } from "./browser-use";
 import { generateWithModelGateway } from "./model-gateway";
 import { createGitHubIssue, getRepositoryStatus } from "./github-adapter";
+import { getConnectionStatus } from "./connections";
 import { deleteTaskForUser, listTasksForUser, upsertTaskForUser } from "./db";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
@@ -30,6 +31,9 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+  }),
+  connections: router({
+    status: publicProcedure.query(() => getConnectionStatus()),
   }),
 
   tasks: router({

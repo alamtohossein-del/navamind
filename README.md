@@ -134,7 +134,7 @@ NavaMind یک `manifest.webmanifest` و service worker سبک دارد. در م�
 
 ## وضعیت پروژه
 
-مرحلهٔ ذخیره‌سازی MySQL، قرارداد API وظایف، اتصال داشبورد، آداپتور امن Telegram، Browser Use sandboxed و Model Gateway آماده شده‌اند. مرحلهٔ بعدی اتصال محدود GitHub برای issue و گزارش وضعیت است.
+مرحلهٔ ذخیره‌سازی MySQL، قرارداد API وظایف، اتصال داشبورد، آداپتورهای Telegram، Browser Use و Model Gateway، اتصال محدود GitHub و نمایش وضعیت واقعی اتصال‌ها آماده شده‌اند. مرحلهٔ بعدی تکمیل اجرای end-to-end وظایف است.
 
 ## مشارکت
 
