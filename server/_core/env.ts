@@ -9,4 +9,6 @@ export const ENV = {
   get isProduction() { return process.env.NODE_ENV === "production"; },
   get forgeApiUrl() { return process.env.MANUS_API_URL ?? ""; },
   get forgeApiKey() { return process.env.MANUS_API_KEY ?? ""; },
+  get telegramWebhookSecret() { return process.env.TELEGRAM_WEBHOOK_SECRET ?? ""; },
+  get telegramUserId() { return process.env.TELEGRAM_USER_ID ?? ""; },
 };

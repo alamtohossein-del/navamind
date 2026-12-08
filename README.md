@@ -61,6 +61,17 @@ pnpm db:migrate
 
 APIهای `tasks.list`، `tasks.upsert` و `tasks.remove` فقط برای کاربر احراز‌شده در دسترس هستند و هر وظیفه با `userId` مالک آن محدود می‌شود. اگر اتصال دیتابیس وجود نداشته باشد، داشبورد عمومی همچنان از `localStorage` استفاده می‌کند.
 
+### آداپتور Telegram
+
+Webhook تلگرام در مسیر `/api/integrations/telegram/webhook` قرار دارد. برای فعال‌سازی نسخهٔ تک‌مالک، این متغیرها را در محیط سرور تنظیم کنید:
+
+```bash
+export TELEGRAM_WEBHOOK_SECRET='یک-رشته-تصادفی-طولانی'
+export TELEGRAM_USER_ID='شناسه عددی کاربر NavaMind'
+```
+
+سپس آدرس webhook را با secret ثبت کنید. درخواست‌های بدون header معتبر `x-telegram-bot-api-secret-token` رد می‌شوند و پیام‌های متنی به وظیفهٔ در صف با کانال `Telegram` تبدیل می‌شوند. این آداپتور بدون تنظیم secret یا MySQL فعال نمی‌شود.
+
 ### تست endpoint سلامت
 
 در حالی که سرور در حال اجراست، این آدرس باید پاسخ JSON بدهد:

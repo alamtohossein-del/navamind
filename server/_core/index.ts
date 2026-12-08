@@ -5,6 +5,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
+import { processTelegramUpdate } from "../telegram";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 
@@ -17,6 +18,15 @@ async function startServer() {
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
+  });
+  app.post("/api/integrations/telegram/webhook", async (req, res) => {
+    try {
+      const result = await processTelegramUpdate(req.body, req.header("x-telegram-bot-api-secret-token"));
+      res.status(result.status).json(result.body);
+    } catch (error) {
+      console.error("[Telegram] Webhook processing failed:", error);
+      res.status(500).json({ ok: false, error: "Webhook processing failed" });
+    }
   });
   registerOAuthRoutes(app);
   // tRPC API
