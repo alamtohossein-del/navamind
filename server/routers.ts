@@ -1,6 +1,7 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
+import { runBrowserUse } from "./browser-use";
 import { deleteTaskForUser, listTasksForUser, upsertTaskForUser } from "./db";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
@@ -39,6 +40,14 @@ export const appRouter = router({
       .mutation(({ ctx, input }) =>
         deleteTaskForUser(ctx.user.id, input.clientId)
       ),
+  }),
+  browserUse: router({
+    run: protectedProcedure
+      .input(z.object({
+        targetUrl: z.string().url().max(2048),
+        goal: z.string().min(1).max(2000),
+      }))
+      .mutation(({ input }) => runBrowserUse(input)),
   }),
 });
 

@@ -72,6 +72,18 @@ export TELEGRAM_USER_ID='شناسه عددی کاربر NavaMind'
 
 سپس آدرس webhook را با secret ثبت کنید. درخواست‌های بدون header معتبر `x-telegram-bot-api-secret-token` رد می‌شوند و پیام‌های متنی به وظیفهٔ در صف با کانال `Telegram` تبدیل می‌شوند. این آداپتور بدون تنظیم secret یا MySQL فعال نمی‌شود.
 
+### آداپتور Browser Use
+
+اجرای Browser Use از procedure احراز‌شدهٔ `browserUse.run` انجام می‌شود و به یک provider بیرونی sandboxed متصل می‌شود. برای فعال‌سازی، endpoint و token را همراه با فهرست دامنه‌های مجاز تنظیم کنید:
+
+```bash
+export BROWSER_USE_ENDPOINT='https://browser-use.example/api/jobs'
+export BROWSER_USE_TOKEN='توکن-سروری'
+export BROWSER_USE_ALLOWED_DOMAINS='example.com,docs.example.org'
+```
+
+درخواست‌ها فقط به URLهای HTTP(S) در دامنه‌های مجاز می‌روند؛ localhost، شبکه‌های خصوصی، credential داخل URL و اجرای shell پذیرفته نمی‌شوند. بدون endpoint و token، adapter به‌صورت کنترل‌شده غیرفعال باقی می‌ماند.
+
 ### تست endpoint سلامت
 
 در حالی که سرور در حال اجراست، این آدرس باید پاسخ JSON بدهد:

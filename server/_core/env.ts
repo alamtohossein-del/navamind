@@ -11,4 +11,7 @@ export const ENV = {
   get forgeApiKey() { return process.env.MANUS_API_KEY ?? ""; },
   get telegramWebhookSecret() { return process.env.TELEGRAM_WEBHOOK_SECRET ?? ""; },
   get telegramUserId() { return process.env.TELEGRAM_USER_ID ?? ""; },
+  get browserUseEndpoint() { return process.env.BROWSER_USE_ENDPOINT ?? ""; },
+  get browserUseToken() { return process.env.BROWSER_USE_TOKEN ?? ""; },
+  get browserUseAllowedDomains() { return process.env.BROWSER_USE_ALLOWED_DOMAINS ?? ""; },
 };
