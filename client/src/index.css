@@ -148,6 +148,7 @@
 .breadcrumb { display: flex; align-items: center; gap: 8px; color: #60727d; font-size: 11px; }
 .breadcrumb strong { color: #c2d0d0; font-weight: 500; }
 .topbar-actions { margin-right: auto; display: flex; gap: 9px; align-items: center; }
+.local-mode-pill { display: inline-flex; align-items: center; gap: 5px; color: #86d5c2; border: 1px solid #23433f; background: rgba(33, 87, 77, .18); border-radius: 99px; padding: 6px 9px; font-size: 9px; }
 .install-button { color: #92a9ae; background: transparent; border: 1px solid #263745; border-radius: 8px; display: flex; align-items: center; gap: 6px; padding: 7px 11px; font-size: 10px; transition: .2s ease; }
 .install-button:hover { border-color: #54e1c1; color: #a5f7e4; }
 .user-avatar { width: 32px; height: 32px; border: 0; font-size: 12px; }
@@ -259,3 +260,4 @@ h1 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.045em; line-height: 1.
 @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .dashboard-columns { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .app-sidebar { position: fixed; right: 0; top: 0; height: 100vh; transform: translateX(100%); transition: transform .25s ease; box-shadow: -12px 0 40px rgba(0,0,0,.35); } .app-sidebar.is-open { transform: translateX(0); } .mobile-close, .menu-trigger { display: inline-flex; } .sidebar-backdrop { display: block; position: fixed; inset: 0; background: rgba(1, 6, 10, .63); z-index: 10; border: 0; } .topbar { height: 65px; padding: 0 17px; } .menu-trigger { margin-right: -7px; } .breadcrumb { margin-right: 0; } .content-wrap { padding: 31px 17px 25px; } .welcome-row { align-items: flex-start; flex-direction: column; } .engine-pill { align-self: flex-start; } .bottom-strip { align-items: flex-start; flex-direction: column; } .open-source-note { width: 100%; flex-wrap: wrap; } }
 @media (max-width: 500px) { .stats-grid { gap: 8px; } .stat-card { min-height: 120px; padding: 12px; } .stat-card > strong { font-size: 21px; } .command-panel { padding: 16px 14px 13px; } .quick-prompts { gap: 5px; } .quick-prompts button { font-size: 8px; } .task-item { gap: 9px; padding: 13px 12px; } .task-progress-wrap { width: 43px; flex-basis: 43px; } .task-title-line { align-items: flex-start; flex-direction: column; gap: 5px; } .task-title-line h3 { white-space: normal; } .task-main > p { white-space: normal; line-height: 1.5; } }
+@media (max-width: 560px) { .local-mode-pill { display: none; } }

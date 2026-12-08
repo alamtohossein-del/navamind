@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Github,
   Globe2,
+  HardDrive,
   LayoutDashboard,
   Link2,
   Menu,
@@ -29,7 +30,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type TaskStatus = "running" | "queued" | "done";
 
@@ -72,6 +73,20 @@ const initialTasks: Task[] = [
     time: "در صف",
   },
 ];
+
+const TASKS_STORAGE_KEY = "navamind.tasks.v1";
+
+function loadLocalTasks(): Task[] {
+  if (typeof window === "undefined") return initialTasks;
+  try {
+    const saved = window.localStorage.getItem(TASKS_STORAGE_KEY);
+    if (!saved) return initialTasks;
+    const parsed = JSON.parse(saved) as unknown;
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed as Task[] : initialTasks;
+  } catch {
+    return initialTasks;
+  }
+}
 
 const navItems = [
   { label: "اتاق فرمان", icon: LayoutDashboard },
@@ -138,11 +153,19 @@ function ToolRow({
 }
 
 export default function Home() {
-  const [tasks, setTasks] = useState(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>(loadLocalTasks);
   const [prompt, setPrompt] = useState("");
   const [activeNav, setActiveNav] = useState("اتاق فرمان");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+    } catch {
+      setNotice("فضای ذخیره‌سازی مرورگر در دسترس نیست؛ وظایف فقط تا زمان بازبودن صفحه نگه داشته می‌شوند.");
+    }
+  }, [tasks]);
 
   const stats = useMemo(() => {
     const running = tasks.filter(task => task.status === "running").length;
@@ -261,6 +284,7 @@ export default function Home() {
           <button className="icon-button menu-trigger" onClick={() => setMobileMenuOpen(true)} aria-label="باز کردن منو"><Menu size={20} /></button>
           <div className="breadcrumb"><span>NavaMind</span><ChevronLeft size={15} /><strong>{activeNav}</strong></div>
           <div className="topbar-actions">
+            <span className="local-mode-pill"><HardDrive size={13} /> Local mode</span>
             <button className="install-button" onClick={() => setNotice("از منوی مرورگر گزینه نصب NavaMind را انتخاب کنید.")}><Plus size={16} /> نصب اپ</button>
             <button className="icon-button" aria-label="اعلان‌ها"><Radio size={18} /></button>
             <button className="user-avatar" onClick={() => { try { startLogin(); } catch { setNotice("ورود در محیط انتشار فعال می‌شود."); } }} aria-label="ورود به حساب">ح</button>
