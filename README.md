@@ -106,7 +106,7 @@ export GITHUB_TOKEN='توکن-سروری با حداقل مجوز لازم'
 export GITHUB_ALLOWED_REPOSITORIES='alamtohossein-del/navamind'
 ```
 
-procedureهای احراز‌شدهٔ `github.status` و `github.createIssue` از GitHub REST API استفاده می‌کنند. repository خارج از allowlist رد می‌شود و بدون token یا allowlist، adapter به‌صورت `disabled` باقی می‌ماند.
+procedureهای احراز‌شدهٔ `github.status`، `github.latestCommit` و `github.createIssue` از GitHub REST API استفاده می‌کنند. repository خارج از allowlist رد می‌شود و بدون token یا allowlist، adapter به‌صورت `disabled` باقی می‌ماند.
 
 ### تست endpoint سلامت
 

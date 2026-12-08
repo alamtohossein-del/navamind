@@ -3,7 +3,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { runBrowserUse } from "./browser-use";
 import { generateWithModelGateway } from "./model-gateway";
-import { createGitHubIssue, getRepositoryStatus } from "./github-adapter";
+import { createGitHubIssue, getLatestCommit, getRepositoryStatus } from "./github-adapter";
 import { getConnectionStatus } from "./connections";
 import { executeTask } from "./task-runner";
 import { deleteTaskForUser, listTasksForUser, upsertTaskForUser } from "./db";
@@ -75,6 +75,7 @@ export const appRouter = router({
   }),
   github: router({
     status: protectedProcedure.input(z.object({ owner: z.string().min(1).max(100), repo: z.string().min(1).max(100) })).query(({ input }) => getRepositoryStatus(input)),
+    latestCommit: protectedProcedure.input(z.object({ owner: z.string().min(1).max(100), repo: z.string().min(1).max(100) })).query(({ input }) => getLatestCommit(input)),
     createIssue: protectedProcedure.input(z.object({ owner: z.string().min(1).max(100), repo: z.string().min(1).max(100), title: z.string().min(1).max(200), body: z.string().max(10000).optional() })).mutation(({ input }) => createGitHubIssue(input, input)),
   }),
 });

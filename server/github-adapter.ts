@@ -47,3 +47,12 @@ export async function createGitHubIssue(repository: GitHubRepo, input: { title: 
   });
   return { status: "created" as const, number: data.number, url: data.html_url };
 }
+
+export async function getLatestCommit(repository: GitHubRepo) {
+  if (!ENV.githubToken || allowedRepositories().length === 0) return { status: "disabled" as const };
+  assertAllowed(repository);
+  const data = await githubRequest<Array<{ sha: string; html_url: string; commit: { message: string; author?: { date?: string } } }>>(`/repos/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.repo)}/commits?per_page=1`);
+  const latest = data[0];
+  if (!latest) throw new Error("GitHub repository has no commits");
+  return { status: "ready" as const, sha: latest.sha, url: latest.html_url, message: latest.commit.message, date: latest.commit.author?.date ?? null };
+}
