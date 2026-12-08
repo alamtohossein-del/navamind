@@ -9,6 +9,7 @@ import {
   Clock3,
   Command,
   Cpu,
+  Download,
   ExternalLink,
   Github,
   Globe2,
@@ -21,6 +22,7 @@ import {
   Play,
   Plus,
   Radio,
+  RotateCcw,
   Send,
   Settings2,
   Sparkles,
@@ -33,6 +35,7 @@ import {
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type TaskStatus = "running" | "queued" | "done";
+type TaskFilter = "all" | "active" | "done";
 
 type Task = {
   id: number;
@@ -158,6 +161,7 @@ export default function Home() {
   const [activeNav, setActiveNav] = useState("اتاق فرمان");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [taskFilter, setTaskFilter] = useState<TaskFilter>("all");
 
   useEffect(() => {
     try {
@@ -172,6 +176,12 @@ export default function Home() {
     const done = tasks.filter(task => task.status === "done").length + 12;
     return { running, done };
   }, [tasks]);
+
+  const visibleTasks = useMemo(() => {
+    if (taskFilter === "active") return tasks.filter(task => task.status !== "done");
+    if (taskFilter === "done") return tasks.filter(task => task.status === "done");
+    return tasks;
+  }, [taskFilter, tasks]);
 
   const submitTask = (event: FormEvent) => {
     event.preventDefault();
@@ -209,6 +219,23 @@ export default function Home() {
   const selectPrompt = (value: string) => {
     setPrompt(value);
     setNotice("");
+  };
+
+  const exportWorkspace = () => {
+    const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), tasks }, null, 2);
+    const blobUrl = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = `navamind-workspace-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(blobUrl);
+    setNotice("پشتیبان workspace محلی دانلود شد.");
+  };
+
+  const resetWorkspace = () => {
+    setTasks(initialTasks);
+    setTaskFilter("all");
+    setNotice("داده‌های نمونه NavaMind دوباره بارگذاری شدند.");
   };
 
   const handleNav = (label: string) => {
@@ -325,15 +352,16 @@ export default function Home() {
 
           <div className="dashboard-columns">
             <section className="panel tasks-panel">
-              <div className="panel-heading"><div><p className="section-kicker">LIVE FEED</p><h2>صف وظایف</h2></div><button className="panel-link" onClick={() => setNotice("همه وظایف در نسخه بعدی قابل فیلتر و جست‌وجو خواهند بود.")}>مشاهده همه <ChevronLeft size={15} /></button></div>
+              <div className="panel-heading"><div><p className="section-kicker">LIVE FEED</p><h2>صف وظایف</h2></div><div className="task-panel-actions"><div className="task-filters"><button className={taskFilter === "all" ? "is-selected" : ""} onClick={() => setTaskFilter("all")}>همه</button><button className={taskFilter === "active" ? "is-selected" : ""} onClick={() => setTaskFilter("active")}>فعال</button><button className={taskFilter === "done" ? "is-selected" : ""} onClick={() => setTaskFilter("done")}>تکمیل‌شده</button></div><button className="panel-icon-button" onClick={exportWorkspace} aria-label="دانلود پشتیبان workspace"><Download size={15} /></button><button className="panel-icon-button" onClick={resetWorkspace} aria-label="بازگردانی داده‌های نمونه"><RotateCcw size={15} /></button></div></div>
               <div className="task-list">
-                {tasks.slice(0, 4).map(task => (
+                {visibleTasks.slice(0, 4).map(task => (
                   <article className="task-item" key={task.id}>
                     <div className={`task-status-mark ${task.status}`}><TaskStatusIcon status={task.status} /></div>
                     <div className="task-main"><div className="task-title-line"><h3>{task.title}</h3><StatusBadge status={task.status} /></div><p>{task.detail}</p><div className="task-meta"><span><Clock3 size={13} />{task.time}</span><span><Globe2 size={13} />{task.channel}</span></div></div>
                     <div className="task-progress-wrap"><strong>{task.progress}%</strong><div className="task-progress"><span style={{ width: `${task.progress}%` }} /></div></div>
                   </article>
                 ))}
+                {visibleTasks.length === 0 && <div className="empty-task-state"><Check size={18} /><span>در این فیلتر وظیفه‌ای وجود ندارد.</span></div>}
               </div>
             </section>
 
