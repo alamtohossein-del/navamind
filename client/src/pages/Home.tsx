@@ -28,6 +28,7 @@ import {
   Sparkles,
   Terminal,
   Timer,
+  Upload,
   Wrench,
   X,
   Zap,
@@ -89,6 +90,15 @@ function loadLocalTasks(): Task[] {
   } catch {
     return initialTasks;
   }
+}
+
+function isStoredTask(value: unknown): value is Task {
+  if (!value || typeof value !== "object") return false;
+  const task = value as Record<string, unknown>;
+  return typeof task.id === "number" && typeof task.title === "string" &&
+    typeof task.detail === "string" && typeof task.progress === "number" &&
+    typeof task.channel === "string" && typeof task.time === "string" &&
+    (task.status === "running" || task.status === "queued" || task.status === "done");
 }
 
 const navItems = [
@@ -232,6 +242,28 @@ export default function Home() {
     setNotice("پشتیبان workspace محلی دانلود شد.");
   };
 
+  const importWorkspace = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const payload = JSON.parse(await file.text()) as { tasks?: unknown };
+        if (!Array.isArray(payload.tasks) || payload.tasks.length === 0 || !payload.tasks.every(isStoredTask)) {
+          throw new Error("invalid workspace");
+        }
+        setTasks(payload.tasks);
+        setTaskFilter("all");
+        setNotice(`${payload.tasks.length} وظیفه از پشتیبان بازیابی شد.`);
+      } catch {
+        setNotice("این فایل پشتیبان معتبر NavaMind نیست.");
+      }
+    };
+    input.click();
+  };
+
   const resetWorkspace = () => {
     setTasks(initialTasks);
     setTaskFilter("all");
@@ -352,7 +384,7 @@ export default function Home() {
 
           <div className="dashboard-columns">
             <section className="panel tasks-panel">
-              <div className="panel-heading"><div><p className="section-kicker">LIVE FEED</p><h2>صف وظایف</h2></div><div className="task-panel-actions"><div className="task-filters"><button className={taskFilter === "all" ? "is-selected" : ""} onClick={() => setTaskFilter("all")}>همه</button><button className={taskFilter === "active" ? "is-selected" : ""} onClick={() => setTaskFilter("active")}>فعال</button><button className={taskFilter === "done" ? "is-selected" : ""} onClick={() => setTaskFilter("done")}>تکمیل‌شده</button></div><button className="panel-icon-button" onClick={exportWorkspace} aria-label="دانلود پشتیبان workspace"><Download size={15} /></button><button className="panel-icon-button" onClick={resetWorkspace} aria-label="بازگردانی داده‌های نمونه"><RotateCcw size={15} /></button></div></div>
+              <div className="panel-heading"><div><p className="section-kicker">LIVE FEED</p><h2>صف وظایف</h2></div><div className="task-panel-actions"><div className="task-filters"><button className={taskFilter === "all" ? "is-selected" : ""} onClick={() => setTaskFilter("all")}>همه</button><button className={taskFilter === "active" ? "is-selected" : ""} onClick={() => setTaskFilter("active")}>فعال</button><button className={taskFilter === "done" ? "is-selected" : ""} onClick={() => setTaskFilter("done")}>تکمیل‌شده</button></div><button className="panel-icon-button" onClick={exportWorkspace} aria-label="دانلود پشتیبان workspace"><Download size={15} /></button><button className="panel-icon-button" onClick={importWorkspace} aria-label="بازیابی workspace از فایل"><Upload size={15} /></button><button className="panel-icon-button" onClick={resetWorkspace} aria-label="بازگردانی داده‌های نمونه"><RotateCcw size={15} /></button></div></div>
               <div className="task-list">
                 {visibleTasks.slice(0, 4).map(task => (
                   <article className="task-item" key={task.id}>
