@@ -204,6 +204,11 @@ function ToolRow({
 export default function Home() {
   const { isAuthenticated } = useAuth();
   const connectionsQuery = trpc.connections.status.useQuery();
+  const latestCommitQuery = trpc.github.latestCommit.useQuery({ owner: "alamtohossein-del", repo: "navamind" }, {
+    enabled: isAuthenticated,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
   const taskQuery = trpc.tasks.list.useQuery(undefined, {
     enabled: isAuthenticated,
     retry: false,
@@ -504,7 +509,7 @@ export default function Home() {
           </div>
 
           <section className="bottom-strip">
-            <div className="activity-summary"><div className="activity-icon"><Timer size={18} /></div><div><strong>آخرین فعالیت</strong><span>بررسی دسترسی GitHub با موفقیت پایان یافت.</span></div><time>۸ دقیقه پیش</time></div>
+            <div className="activity-summary"><div className="activity-icon"><Timer size={18} /></div><div><strong>آخرین فعالیت</strong><span>{latestCommitQuery.data?.status === "ready" ? latestCommitQuery.data.message.split("\n")[0] : "بررسی وضعیت GitHub در انتظار ورود است."}</span></div><time>{latestCommitQuery.data?.status === "ready" && latestCommitQuery.data.date ? new Date(latestCommitQuery.data.date).toLocaleDateString("fa-IR") : "—"}</time></div>
             <div className="open-source-note"><Terminal size={17} /><span>NavaMind برای مشارکت عمومی آماده می‌شود.</span><a href="https://github.com/alamtohossein-del/navamind" target="_blank" rel="noreferrer">مشاهده GitHub <ExternalLink size={14} /></a></div>
           </section>
         </div>
