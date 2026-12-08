@@ -50,6 +50,17 @@ pnpm start
 
 فرمان `pnpm check` خطاهای TypeScript را بررسی می‌کند. فرمان `pnpm build` خروجی production را در `dist/` می‌سازد. پس از build، `pnpm start` سرور production را روی پورت ۳۰۰۰ اجرا می‌کند.
 
+### ذخیره‌سازی اختیاری در MySQL
+
+نسخهٔ فعلی بدون `DATABASE_URL` همچنان در Local mode اجرا می‌شود. برای فعال‌کردن ذخیره‌سازی وظایف برای کاربران واردشده، مقدار `DATABASE_URL` را تنظیم کنید و migrationها را اجرا کنید:
+
+```bash
+export DATABASE_URL='mysql://USER:PASSWORD@HOST:3306/DATABASE'
+pnpm db:migrate
+```
+
+APIهای `tasks.list`، `tasks.upsert` و `tasks.remove` فقط برای کاربر احراز‌شده در دسترس هستند و هر وظیفه با `userId` مالک آن محدود می‌شود. اگر اتصال دیتابیس وجود نداشته باشد، داشبورد عمومی همچنان از `localStorage` استفاده می‌کند.
+
 ### تست endpoint سلامت
 
 در حالی که سرور در حال اجراست، این آدرس باید پاسخ JSON بدهد:
@@ -61,7 +72,7 @@ curl http://localhost:3000/api/health
 پاسخ درست این است:
 
 ```json
-{"status":"ok"}
+{ "status": "ok" }
 ```
 
 ### نکات نسخه فعلی
@@ -76,7 +87,7 @@ NavaMind یک `manifest.webmanifest` و service worker سبک دارد. در م�
 
 ## وضعیت پروژه
 
-مرحله بعد شامل ذخیره وظایف در MySQL، آداپتور امن Telegram، اجرای sandboxed برای Browser Use و اتصال محدود GitHub است.
+مرحلهٔ ذخیره‌سازی MySQL و قرارداد API وظایف آماده شده است. مرحله‌های بعدی شامل اتصال رابط داشبورد واردشده به API، آداپتور امن Telegram، اجرای sandboxed برای Browser Use و اتصال محدود GitHub هستند.
 
 ## مشارکت
 

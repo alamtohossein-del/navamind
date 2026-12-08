@@ -1,4 +1,12 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import {
+  int,
+  mysqlEnum,
+  mysqlTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  varchar,
+} from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -25,4 +33,32 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+export const tasks = mysqlTable(
+  "tasks",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId")
+      .notNull()
+      .references(() => users.id),
+    clientId: varchar("clientId", { length: 64 }).notNull(),
+    title: varchar("title", { length: 500 }).notNull(),
+    detail: text("detail").notNull(),
+    status: mysqlEnum("status", ["running", "queued", "done"])
+      .notNull()
+      .default("queued"),
+    progress: int("progress").notNull().default(0),
+    channel: varchar("channel", { length: 64 }).notNull().default("پنل وب"),
+    taskTime: varchar("taskTime", { length: 64 }).notNull().default("اکنون"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => ({
+    userClientId: uniqueIndex("tasks_user_client_id_unique").on(
+      table.userId,
+      table.clientId
+    ),
+  })
+);
+
+export type Task = typeof tasks.$inferSelect;
+export type InsertTask = typeof tasks.$inferInsert;
