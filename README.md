@@ -1,14 +1,41 @@
 # NavaMind
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+NavaMind یک میزکار فارسی و قابل‌توسعه برای تبدیل درخواست‌های روزمره به وظایف قابل‌پیگیری است. نسخه فعلی یک داشبورد RTL، صف وظایف، نقشه اتصال ابزارها و پوسته نصب‌پذیر وب را ارائه می‌کند.
 
-- `pnpm dev`: development server; honors `PORT` (default 3000).
-- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+## معماری پیشنهادی
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+NavaMind لایه تجربه کاربر است. Hermes Agent هسته ارکستراسیون و مدیریت وظایف است. Telegram و پنل وب ورودی‌های کاربر هستند. Browser Use برای گردش‌کارهای وب و GitHub برای کد، نسخه‌بندی و مشارکت در نظر گرفته شده‌اند. لایه مدل provider-agnostic است تا پروژه به OpenClaw یا یک API پولی خاص وابسته نباشد.
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+اتصال‌های بیرونی در این نسخه آداپتورهای اختیاری هستند. پروژه بدون توکن خصوصی یا خرید سرویس هوش مصنوعی اجرا می‌شود.
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+## اجرای محلی
+
+پیش‌نیازها Node.js و pnpm هستند.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+سپس `http://localhost:3000` را باز کنید. برای بررسی types و ساخت production:
+
+```bash
+pnpm check
+pnpm build
+```
+
+## نصب به‌صورت اپ
+
+NavaMind یک `manifest.webmanifest` و service worker سبک دارد. در مرورگر سازگار، از منوی مرورگر گزینه نصب برنامه را انتخاب کنید.
+
+## وضعیت پروژه
+
+مرحله بعد شامل ذخیره وظایف در MySQL، آداپتور امن Telegram، اجرای sandboxed برای Browser Use و اتصال محدود GitHub است.
+
+## مشارکت
+
+Issue و pull request برای بهبود رابط فارسی، طراحی آداپتورها و تست‌های backend پذیرفته می‌شود. برای تغییرات بزرگ ابتدا یک issue باز کنید.
+
+## مجوز
+
+کد فعلی از مجوز MIT استفاده می‌کند. عمومی‌بودن GitHub به‌طور فنی اجازه کپی‌کردن کد را می‌دهد؛ تغییرات اصلی باید از طریق issue و pull request قابل‌ردیابی باشند.

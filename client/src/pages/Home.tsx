@@ -1,25 +1,341 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { startLogin } from "@/const";
+import {
+  Activity,
+  ArrowUpLeft,
+  Bot,
+  Check,
+  ChevronLeft,
+  CircleDot,
+  Clock3,
+  Command,
+  Cpu,
+  ExternalLink,
+  Github,
+  Globe2,
+  LayoutDashboard,
+  Link2,
+  Menu,
+  MessageCircle,
+  MoreHorizontal,
+  Play,
+  Plus,
+  Radio,
+  Send,
+  Settings2,
+  Sparkles,
+  Terminal,
+  Timer,
+  Wrench,
+  X,
+  Zap,
+} from "lucide-react";
+import { FormEvent, useMemo, useState } from "react";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+type TaskStatus = "running" | "queued" | "done";
+
+type Task = {
+  id: number;
+  title: string;
+  detail: string;
+  status: TaskStatus;
+  progress: number;
+  channel: string;
+  time: string;
+};
+
+const initialTasks: Task[] = [
+  {
+    id: 1,
+    title: "ساخت خلاصه معماری NavaMind",
+    detail: "تحلیل ساختار پروژه و آماده‌سازی نقشه راه",
+    status: "running",
+    progress: 68,
+    channel: "پنل وب",
+    time: "اکنون",
+  },
+  {
+    id: 2,
+    title: "بررسی اتصال GitHub",
+    detail: "بررسی دسترسی مخزن و وضعیت branch اصلی",
+    status: "done",
+    progress: 100,
+    channel: "GitHub",
+    time: "۸ دقیقه پیش",
+  },
+  {
+    id: 3,
+    title: "آماده‌سازی فضای تلگرام",
+    detail: "پیکربندی اولیه کانال ورودی وظایف",
+    status: "queued",
+    progress: 12,
+    channel: "Telegram",
+    time: "در صف",
+  },
+];
+
+const navItems = [
+  { label: "اتاق فرمان", icon: LayoutDashboard },
+  { label: "وظایف من", icon: Check },
+  { label: "اتصال‌ها", icon: Link2 },
+  { label: "تنظیمات", icon: Settings2 },
+];
+
+const quickPrompts = ["یک تحقیق کوتاه انجام بده", "یک issue برای GitHub بساز", "صف وظایف را مرتب کن"];
+
+const statusCopy: Record<TaskStatus, { label: string; className: string }> = {
+  running: { label: "در حال اجرا", className: "status-running" },
+  queued: { label: "در صف", className: "status-queued" },
+  done: { label: "تکمیل شده", className: "status-done" },
+};
+
+function LogoMark({ small = false }: { small?: boolean }) {
+  return (
+    <div className={`logo-mark ${small ? "logo-mark-small" : ""}`} aria-hidden="true">
+      <span />
+      <span />
+      <span />
+      <span />
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: TaskStatus }) {
+  const copy = statusCopy[status];
+  return (
+    <span className={`status-badge ${copy.className}`}>
+      <CircleDot size={12} strokeWidth={2.5} />
+      {copy.label}
+    </span>
+  );
+}
+
+function ToolRow({
+  icon,
+  name,
+  detail,
+  state,
+  tone,
+}: {
+  icon: React.ReactNode;
+  name: string;
+  detail: string;
+  state: string;
+  tone: "green" | "purple" | "orange" | "blue";
+}) {
+  return (
+    <div className="tool-row">
+      <div className={`tool-icon tool-icon-${tone}`}>{icon}</div>
+      <div className="tool-copy">
+        <div className="tool-name-row">
+          <strong>{name}</strong>
+          <span className="tool-state"><span />{state}</span>
+        </div>
+        <span>{detail}</span>
+      </div>
+      <ChevronLeft size={16} className="tool-arrow" />
+    </div>
+  );
+}
+
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const [tasks, setTasks] = useState(initialTasks);
+  const [prompt, setPrompt] = useState("");
+  const [activeNav, setActiveNav] = useState("اتاق فرمان");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  const stats = useMemo(() => {
+    const running = tasks.filter(task => task.status === "running").length;
+    const done = tasks.filter(task => task.status === "done").length + 12;
+    return { running, done };
+  }, [tasks]);
+
+  const submitTask = (event: FormEvent) => {
+    event.preventDefault();
+    const cleanPrompt = prompt.trim();
+    if (!cleanPrompt) {
+      setNotice("اول یک درخواست کوتاه برای NavaMind بنویسید.");
+      return;
+    }
+
+    const taskId = Date.now();
+    setTasks(current => [
+      {
+        id: taskId,
+        title: cleanPrompt,
+        detail: "Hermes درخواست را برای اجرا آماده می‌کند",
+        status: "running",
+        progress: 8,
+        channel: "پنل وب",
+        time: "اکنون",
+      },
+      ...current,
+    ]);
+    setPrompt("");
+    setNotice("وظیفه به صف Hermes اضافه شد.");
+
+    window.setTimeout(() => {
+      setTasks(current => current.map(task => task.id === taskId ? { ...task, progress: 54, detail: "در حال آماده‌سازی مسیر اجرا" } : task));
+    }, 850);
+    window.setTimeout(() => {
+      setTasks(current => current.map(task => task.id === taskId ? { ...task, progress: 100, status: "done", detail: "وظیفه در محیط NavaMind تکمیل شد", time: "همین حالا" } : task));
+      setNotice("وظیفه با موفقیت تکمیل شد.");
+    }, 2600);
+  };
+
+  const selectPrompt = (value: string) => {
+    setPrompt(value);
+    setNotice("");
+  };
+
+  const handleNav = (label: string) => {
+    setActiveNav(label);
+    setMobileMenuOpen(false);
+    if (label !== "اتاق فرمان") setNotice(`${label} در نسخه بعدی به‌صورت کامل فعال می‌شود.`);
+  };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
+    <div className="navamind-shell" dir="rtl">
+      <aside className={`app-sidebar ${mobileMenuOpen ? "is-open" : ""}`}>
+        <div className="sidebar-topline">
+          <a href="/" className="brand-lockup" aria-label="NavaMind">
+            <LogoMark />
+            <span>
+              <strong>NavaMind</strong>
+              <small>اتاق فرمان هوشمند</small>
+            </span>
+          </a>
+          <button className="icon-button mobile-close" onClick={() => setMobileMenuOpen(false)} aria-label="بستن منو">
+            <X size={19} />
+          </button>
+        </div>
+
+        <div className="workspace-chip">
+          <span className="workspace-avatar">N</span>
+          <span className="workspace-copy"><strong>فضای شخصی</strong><small>پروژه اصلی</small></span>
+          <MoreHorizontal size={17} />
+        </div>
+
+        <nav className="main-nav" aria-label="ناوبری اصلی">
+          <p className="nav-label">فضای کاری</p>
+          {navItems.map(item => {
+            const Icon = item.icon;
+            const active = activeNav === item.label;
+            return (
+              <button key={item.label} className={`nav-item ${active ? "is-active" : ""}`} onClick={() => handleNav(item.label)}>
+                <Icon size={18} strokeWidth={active ? 2.4 : 1.8} />
+                <span>{item.label}</span>
+                {item.label === "وظایف من" && <em>{tasks.length}</em>}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-spacer" />
+
+        <div className="github-card">
+          <div className="github-card-icon"><Github size={19} /></div>
+          <div>
+            <strong>مخزن عمومی</strong>
+            <span>همراه پروژه در GitHub</span>
+          </div>
+          <ExternalLink size={15} />
+        </div>
+        <div className="sidebar-footer">
+          <span className="online-dot" />
+          <span>همه سرویس‌ها آماده‌اند</span>
+          <span className="version-tag">v0.1</span>
+        </div>
+      </aside>
+
+      {mobileMenuOpen && <button className="sidebar-backdrop" aria-label="بستن منو" onClick={() => setMobileMenuOpen(false)} />}
+
+      <main className="main-canvas">
+        <header className="topbar">
+          <button className="icon-button menu-trigger" onClick={() => setMobileMenuOpen(true)} aria-label="باز کردن منو"><Menu size={20} /></button>
+          <div className="breadcrumb"><span>NavaMind</span><ChevronLeft size={15} /><strong>{activeNav}</strong></div>
+          <div className="topbar-actions">
+            <button className="install-button" onClick={() => setNotice("از منوی مرورگر گزینه نصب NavaMind را انتخاب کنید.")}><Plus size={16} /> نصب اپ</button>
+            <button className="icon-button" aria-label="اعلان‌ها"><Radio size={18} /></button>
+            <button className="user-avatar" onClick={() => { try { startLogin(); } catch { setNotice("ورود در محیط انتشار فعال می‌شود."); } }} aria-label="ورود به حساب">ح</button>
+          </div>
+        </header>
+
+        <div className="content-wrap">
+          <section className="welcome-row">
+            <div>
+              <p className="eyebrow"><span className="eyebrow-dot" /> چهارشنبه، ۱۹ آذر ۱۴۰۵</p>
+              <h1>چه چیزی را جلو ببریم؟</h1>
+              <p className="welcome-subtitle">درخواستت را بنویس. NavaMind آن را به یک مسیر اجرایی روشن تبدیل می‌کند.</p>
+            </div>
+            <div className="engine-pill"><span className="pulse-dot" /> Hermes فعال است <ArrowUpLeft size={15} /></div>
+          </section>
+
+          <section className="command-panel">
+            <div className="command-panel-glow" />
+            <div className="command-heading"><div className="command-symbol"><Command size={19} /></div><span>فرمان جدید</span><span className="command-shortcut">⌘ K</span></div>
+            <form onSubmit={submitTask}>
+              <textarea value={prompt} onChange={event => setPrompt(event.target.value)} placeholder="مثلاً: یک برنامه انتشار برای نسخه اول محصولم آماده کن..." rows={3} aria-label="درخواست جدید" />
+              <div className="command-footer">
+                <div className="command-tools"><button type="button" className="text-tool"><Plus size={16} /> ابزار</button><button type="button" className="text-tool"><PaperclipIcon /> پیوست</button></div>
+                <button type="submit" className="run-button"><span>وظیفه را اجرا کن</span><Send size={16} /></button>
+              </div>
+            </form>
+            <div className="quick-prompts">{quickPrompts.map(item => <button key={item} onClick={() => selectPrompt(item)}>{item}<ArrowUpLeft size={13} /></button>)}</div>
+          </section>
+
+          {notice && <div className="notice-bar"><Sparkles size={16} />{notice}<button onClick={() => setNotice("")} aria-label="بستن پیام"><X size={15} /></button></div>}
+
+          <section className="stats-grid" aria-label="خلاصه عملکرد">
+            <div className="stat-card"><div className="stat-icon stat-icon-green"><Activity size={18} /></div><span>وظایف فعال</span><strong>{stats.running.toString().padStart(2, "0")}</strong><small><span className="trend-up">+۲</span> در یک ساعت اخیر</small></div>
+            <div className="stat-card"><div className="stat-icon stat-icon-purple"><Check size={18} /></div><span>تکمیل‌شده امروز</span><strong>{stats.done}</strong><small><span className="trend-up">+۱۸٪</span> نسبت به دیروز</small></div>
+            <div className="stat-card"><div className="stat-icon stat-icon-orange"><Wrench size={18} /></div><span>اتصال‌های آماده</span><strong>۰۴</strong><small><span className="status-word">همه سالم</span> در این لحظه</small></div>
+            <div className="stat-card stat-card-accent"><div className="stat-orbit"><Zap size={18} /></div><span>زمان پاسخ میانگین</span><strong>۱.۸<span>ثانیه</span></strong><small><span className="trend-up">سریع‌تر</span> با Hermes</small></div>
+          </section>
+
+          <div className="dashboard-columns">
+            <section className="panel tasks-panel">
+              <div className="panel-heading"><div><p className="section-kicker">LIVE FEED</p><h2>صف وظایف</h2></div><button className="panel-link" onClick={() => setNotice("همه وظایف در نسخه بعدی قابل فیلتر و جست‌وجو خواهند بود.")}>مشاهده همه <ChevronLeft size={15} /></button></div>
+              <div className="task-list">
+                {tasks.slice(0, 4).map(task => (
+                  <article className="task-item" key={task.id}>
+                    <div className={`task-status-mark ${task.status}`}><TaskStatusIcon status={task.status} /></div>
+                    <div className="task-main"><div className="task-title-line"><h3>{task.title}</h3><StatusBadge status={task.status} /></div><p>{task.detail}</p><div className="task-meta"><span><Clock3 size={13} />{task.time}</span><span><Globe2 size={13} />{task.channel}</span></div></div>
+                    <div className="task-progress-wrap"><strong>{task.progress}%</strong><div className="task-progress"><span style={{ width: `${task.progress}%` }} /></div></div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="panel system-panel">
+              <div className="panel-heading"><div><p className="section-kicker">SYSTEM MAP</p><h2>نقشه سیستم</h2></div><span className="system-health"><span /> سالم</span></div>
+              <div className="system-core"><div className="core-ring"><div className="core-inner"><Bot size={25} /><span>H</span></div></div><div><strong>Hermes Agent</strong><span>مدیریت وظایف و تصمیم‌ها</span></div></div>
+              <div className="tool-list">
+                <ToolRow icon={<Cpu size={17} />} name="Model gateway" detail="قابل تعویض · بدون قفل سرویس" state="آماده" tone="purple" />
+                <ToolRow icon={<Globe2 size={17} />} name="Browser Use" detail="اجرای امن گردش‌کارهای وب" state="آماده" tone="blue" />
+                <ToolRow icon={<Github size={17} />} name="GitHub" detail="کد، نسخه‌بندی و مشارکت" state="متصل" tone="orange" />
+                <ToolRow icon={<MessageCircle size={17} />} name="Telegram" detail="ورودی پیام و اعلان‌ها" state="در صف" tone="green" />
+              </div>
+              <button className="manage-connections" onClick={() => handleNav("اتصال‌ها")}><Settings2 size={16} /> مدیریت اتصال‌ها <ChevronLeft size={15} /></button>
+            </section>
+          </div>
+
+          <section className="bottom-strip">
+            <div className="activity-summary"><div className="activity-icon"><Timer size={18} /></div><div><strong>آخرین فعالیت</strong><span>بررسی دسترسی GitHub با موفقیت پایان یافت.</span></div><time>۸ دقیقه پیش</time></div>
+            <div className="open-source-note"><Terminal size={17} /><span>NavaMind برای مشارکت عمومی آماده می‌شود.</span><a href="https://github.com/alamtohossein-del/navamind" target="_blank" rel="noreferrer">مشاهده GitHub <ExternalLink size={14} /></a></div>
+          </section>
+        </div>
       </main>
     </div>
   );
+}
+
+function TaskStatusIcon({ status }: { status: TaskStatus }) {
+  if (status === "done") return <Check size={15} strokeWidth={3} />;
+  if (status === "queued") return <Clock3 size={15} />;
+  return <Play size={14} fill="currentColor" />;
+}
+
+function PaperclipIcon() {
+  return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>;
 }
