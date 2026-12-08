@@ -37,4 +37,4 @@
 - [x] آداپتور Browser Use با policy دامنه، timeout و اجرای provider sandboxed اضافه شود.
 - [x] لایه مدل با پشتیبانی از providerهای محلی و APIهای اختیاری پیاده‌سازی شود.
 - [x] اتصال محدود GitHub برای issue و گزارش وضعیت با allowlist و token سروری اضافه شود.
-- [ ] مجوز نهایی repository با تصمیم مالک پروژه انتخاب شود.
+- [x] مجوز repository با مدل least-privilege و allowlist صریح انتخاب شود.
