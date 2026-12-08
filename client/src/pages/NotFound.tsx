@@ -31,26 +31,27 @@ export default function NotFound() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-      <Card className="w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
-        <CardContent className="pt-8 pb-8 text-center">
+    <div dir="rtl" className="min-h-screen w-full flex items-center justify-center bg-[#0a0f18] px-4 text-[#edf4f4]">
+      <Card className="w-full max-w-lg shadow-2xl border border-[#213040] bg-[#111925] text-[#edf4f4]">
+        <CardContent className="pt-10 pb-10 text-center">
           <div className="flex justify-center mb-6">
             <div className="relative">
-              <div className="absolute inset-0 bg-red-100 rounded-full animate-pulse" />
-              <AlertCircle className="relative h-16 w-16 text-red-500" />
+              <div className="absolute inset-0 bg-[#54e1c1]/10 rounded-full animate-pulse" />
+              <AlertCircle className="relative h-16 w-16 text-[#54e1c1]" />
             </div>
           </div>
 
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">404</h1>
+          <p className="text-xs uppercase tracking-[0.24em] text-[#6f858e] mb-3">NavaMind</p>
+          <h1 className="text-4xl font-bold text-[#f3fbfa] mb-3">۴۰۴</h1>
 
-          <h2 className="text-xl font-semibold text-slate-700 mb-4">
-            Page Not Found
+          <h2 className="text-xl font-semibold text-[#e7f3f2] mb-4">
+            صفحه پیدا نشد
           </h2>
 
-          <p className="text-slate-600 mb-8 leading-relaxed">
-            Sorry, the page you are looking for doesn't exist.
+          <p className="text-[#81929e] mb-8 leading-relaxed">
+            صفحه‌ای که دنبال آن هستید وجود ندارد.
             <br />
-            It may have been moved or deleted.
+            می‌توانید به اتاق فرمان برگردید.
           </p>
 
           <div
@@ -59,10 +60,10 @@ export default function NotFound() {
           >
             <Button
               onClick={handleGoHome}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
+              className="bg-[#54e1c1] hover:bg-[#82efd8] text-[#081218] px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
             >
-              <Home className="w-4 h-4 mr-2" />
-              Go Home
+              <Home className="w-4 h-4 ml-2" />
+              بازگشت به اتاق فرمان
             </Button>
           </div>
         </CardContent>

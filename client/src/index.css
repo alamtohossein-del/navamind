@@ -133,7 +133,8 @@
 .nav-item.is-active { color: #8af1d6; background: #132a31; box-shadow: inset 3px 0 0 #54e1c1; }
 .nav-item em { margin-right: auto; background: #203540; color: #9feadb; border-radius: 20px; padding: 2px 7px; font-size: 9px; font-style: normal; }
 .sidebar-spacer { flex: 1; min-height: 35px; }
-.github-card { display: flex; align-items: center; gap: 9px; border-top: 1px solid #1d2a37; border-bottom: 1px solid #1d2a37; padding: 17px 5px; color: #80919b; }
+.github-card { display: flex; align-items: center; gap: 9px; border-top: 1px solid #1d2a37; border-bottom: 1px solid #1d2a37; padding: 17px 5px; color: #80919b; text-decoration: none; cursor: pointer; }
+.github-card:hover { background: rgba(19, 35, 45, .45); }
 .github-card-icon { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #ccd7dd; background: #182431; }
 .github-card > div:nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 3px; }
 .github-card strong { color: #d9e6e7; font-size: 11px; }

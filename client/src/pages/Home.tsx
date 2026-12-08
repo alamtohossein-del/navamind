@@ -233,14 +233,20 @@ export default function Home() {
 
         <div className="sidebar-spacer" />
 
-        <div className="github-card">
+        <a
+          className="github-card"
+          href="https://github.com/alamtohossein-del/navamind"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="مشاهده مخزن NavaMind در GitHub"
+        >
           <div className="github-card-icon"><Github size={19} /></div>
           <div>
             <strong>مخزن عمومی</strong>
             <span>همراه پروژه در GitHub</span>
           </div>
           <ExternalLink size={15} />
-        </div>
+        </a>
         <div className="sidebar-footer">
           <span className="online-dot" />
           <span>همه سرویس‌ها آماده‌اند</span>
