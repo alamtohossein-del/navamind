@@ -18,4 +18,6 @@ export const ENV = {
   get modelGatewayEndpoint() { return process.env.MODEL_GATEWAY_ENDPOINT ?? ""; },
   get modelGatewayApiKey() { return process.env.MODEL_GATEWAY_API_KEY ?? ""; },
   get modelGatewayModel() { return process.env.MODEL_GATEWAY_MODEL ?? ""; },
+  get githubToken() { return process.env.GITHUB_TOKEN ?? ""; },
+  get githubAllowedRepositories() { return process.env.GITHUB_ALLOWED_REPOSITORIES ?? ""; },
 };

@@ -34,5 +34,5 @@
 - [x] آداپتور Telegram Bot با secret امن و webhook محدود اضافه شود.
 - [x] آداپتور Browser Use با policy دامنه، timeout و اجرای provider sandboxed اضافه شود.
 - [x] لایه مدل با پشتیبانی از providerهای محلی و APIهای اختیاری پیاده‌سازی شود.
-- [ ] اتصال GitHub برای issue، commit و گزارش وضعیت با مجوز محدود اضافه شود.
+- [x] اتصال محدود GitHub برای issue و گزارش وضعیت با allowlist و token سروری اضافه شود.
 - [ ] مجوز نهایی repository با تصمیم مالک پروژه انتخاب شود.

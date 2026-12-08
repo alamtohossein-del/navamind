@@ -97,6 +97,17 @@ export MODEL_GATEWAY_MODEL='مدل-پیش‌فرض'
 
 پیام‌ها محدود و خروجی به حداکثر ۲۰۴۸ token محدود است. endpoint باید HTTPS باشد؛ اگر تنظیمات کامل نباشد، gateway به‌صورت کنترل‌شده `disabled` برمی‌گرداند و حالت Local پروژه تغییر نمی‌کند.
 
+### اتصال محدود GitHub
+
+adapter گیت‌هاب فقط برای repositoryهایی که صریحاً در allowlist آمده‌اند فعال می‌شود:
+
+```bash
+export GITHUB_TOKEN='توکن-سروری با حداقل مجوز لازم'
+export GITHUB_ALLOWED_REPOSITORIES='alamtohossein-del/navamind'
+```
+
+procedureهای احراز‌شدهٔ `github.status` و `github.createIssue` از GitHub REST API استفاده می‌کنند. repository خارج از allowlist رد می‌شود و بدون token یا allowlist، adapter به‌صورت `disabled` باقی می‌ماند.
+
 ### تست endpoint سلامت
 
 در حالی که سرور در حال اجراست، این آدرس باید پاسخ JSON بدهد:
