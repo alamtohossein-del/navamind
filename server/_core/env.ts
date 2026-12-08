@@ -14,4 +14,8 @@ export const ENV = {
   get browserUseEndpoint() { return process.env.BROWSER_USE_ENDPOINT ?? ""; },
   get browserUseToken() { return process.env.BROWSER_USE_TOKEN ?? ""; },
   get browserUseAllowedDomains() { return process.env.BROWSER_USE_ALLOWED_DOMAINS ?? ""; },
+  get modelGatewayProvider() { return process.env.MODEL_GATEWAY_PROVIDER ?? ""; },
+  get modelGatewayEndpoint() { return process.env.MODEL_GATEWAY_ENDPOINT ?? ""; },
+  get modelGatewayApiKey() { return process.env.MODEL_GATEWAY_API_KEY ?? ""; },
+  get modelGatewayModel() { return process.env.MODEL_GATEWAY_MODEL ?? ""; },
 };

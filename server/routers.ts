@@ -2,6 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { runBrowserUse } from "./browser-use";
+import { generateWithModelGateway } from "./model-gateway";
 import { deleteTaskForUser, listTasksForUser, upsertTaskForUser } from "./db";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
@@ -48,6 +49,17 @@ export const appRouter = router({
         goal: z.string().min(1).max(2000),
       }))
       .mutation(({ input }) => runBrowserUse(input)),
+  }),
+  modelGateway: router({
+    generate: protectedProcedure
+      .input(z.object({
+        messages: z.array(z.object({
+          role: z.enum(["system", "user", "assistant"]),
+          content: z.string().min(1).max(12000),
+        })).min(1).max(20),
+        maxTokens: z.number().int().min(1).max(2048).optional(),
+      }))
+      .mutation(({ input }) => generateWithModelGateway(input)),
   }),
 });
 

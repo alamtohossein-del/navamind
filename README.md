@@ -84,6 +84,19 @@ export BROWSER_USE_ALLOWED_DOMAINS='example.com,docs.example.org'
 
 درخواست‌ها فقط به URLهای HTTP(S) در دامنه‌های مجاز می‌روند؛ localhost، شبکه‌های خصوصی، credential داخل URL و اجرای shell پذیرفته نمی‌شوند. بدون endpoint و token، adapter به‌صورت کنترل‌شده غیرفعال باقی می‌ماند.
 
+### Model Gateway
+
+لایهٔ مدل از providerهای `openai-compatible` و `local` پشتیبانی می‌کند و از procedure احراز‌شدهٔ `modelGateway.generate` در دسترس است. secret فقط در سرور نگه داشته می‌شود:
+
+```bash
+export MODEL_GATEWAY_PROVIDER='openai-compatible'
+export MODEL_GATEWAY_ENDPOINT='https://models.example'
+export MODEL_GATEWAY_API_KEY='توکن-سروری'
+export MODEL_GATEWAY_MODEL='مدل-پیش‌فرض'
+```
+
+پیام‌ها محدود و خروجی به حداکثر ۲۰۴۸ token محدود است. endpoint باید HTTPS باشد؛ اگر تنظیمات کامل نباشد، gateway به‌صورت کنترل‌شده `disabled` برمی‌گرداند و حالت Local پروژه تغییر نمی‌کند.
+
 ### تست endpoint سلامت
 
 در حالی که سرور در حال اجراست، این آدرس باید پاسخ JSON بدهد:
@@ -100,7 +113,7 @@ curl http://localhost:3000/api/health
 
 ### نکات نسخه فعلی
 
-وظایف این نسخه در `localStorage` مرورگر ذخیره می‌شوند و بعد از refresh باقی می‌مانند، اما هنوز در database مشترک ذخیره نمی‌شوند. از دکمه دانلود در صف وظایف برای ساخت backup JSON و از دکمه upload برای بازیابی همان فایل استفاده کنید. Hermes، Telegram، Browser Use و Model Gateway در رابط کاربری به‌عنوان نقاط اتصال معماری نمایش داده شده‌اند؛ آداپتورهای واقعی آن‌ها در مراحل بعد اضافه می‌شوند. بنابراین نبودن secret یا فایل `.env` مانع اجرای نسخه فعلی نیست.
+وظایف بدون ورود همچنان در `localStorage` مرورگر ذخیره می‌شوند و بعد از refresh باقی می‌مانند؛ کاربران واردشده در صورت تنظیم MySQL از ذخیره‌سازی مشترک استفاده می‌کنند. از دکمه دانلود در صف وظایف برای ساخت backup JSON و از دکمه upload برای بازیابی همان فایل استفاده کنید. Telegram، Browser Use و Model Gateway به‌صورت adapterهای اختیاری و غیرفعال در نبود secret اجرا می‌شوند؛ بنابراین نبودن secret یا فایل `.env` مانع اجرای نسخه فعلی نیست.
 
 هر push و pull request روی GitHub به‌وسیله GitHub Actions بررسی می‌شود. این workflow نصب وابستگی‌ها، `pnpm check` و `pnpm build` را اجرا می‌کند؛ برای اجرای آن به سرور یا secret اضافی نیاز نیست.
 
@@ -110,7 +123,7 @@ NavaMind یک `manifest.webmanifest` و service worker سبک دارد. در م�
 
 ## وضعیت پروژه
 
-مرحلهٔ ذخیره‌سازی MySQL، قرارداد API وظایف و اتصال داشبورد واردشده به API آماده شده‌اند. مرحله‌های بعدی شامل آداپتور امن Telegram، اجرای sandboxed برای Browser Use و اتصال محدود GitHub هستند.
+مرحلهٔ ذخیره‌سازی MySQL، قرارداد API وظایف، اتصال داشبورد، آداپتور امن Telegram، Browser Use sandboxed و Model Gateway آماده شده‌اند. مرحلهٔ بعدی اتصال محدود GitHub برای issue و گزارش وضعیت است.
 
 ## مشارکت
 
