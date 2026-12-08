@@ -210,6 +210,7 @@ export default function Home() {
     refetchOnWindowFocus: false,
   });
   const taskUpsert = trpc.tasks.upsert.useMutation();
+  const taskExecute = trpc.tasks.execute.useMutation();
   const upsertTask = taskUpsert.mutateAsync;
   const connectionState = (key: "modelGateway" | "browserUse" | "github" | "telegram") =>
     connectionsQuery.data?.[key] ? "آماده" : "غیرفعال";
@@ -291,13 +292,31 @@ export default function Home() {
     setPrompt("");
     setNotice("وظیفه به صف Hermes اضافه شد.");
 
-    window.setTimeout(() => {
-      setTasks(current => current.map(task => task.id === taskId ? { ...task, progress: 54, detail: "در حال آماده‌سازی مسیر اجرا" } : task));
-    }, 850);
-    window.setTimeout(() => {
-      setTasks(current => current.map(task => task.id === taskId ? { ...task, progress: 100, status: "done", detail: "وظیفه در محیط NavaMind تکمیل شد", time: "همین حالا" } : task));
-      setNotice("وظیفه با موفقیت تکمیل شد.");
-    }, 2600);
+    if (isAuthenticated && serverSyncReady && !serverSyncError) {
+      void taskExecute.mutateAsync({
+        clientId: String(taskId),
+        title: cleanPrompt,
+        detail: "Hermes درخواست را برای اجرا آماده می‌کند",
+        channel: "پنل وب",
+      }).then(result => {
+        setTasks(current => current.map(task => task.id === taskId ? {
+          ...task,
+          progress: result.status === "done" ? 100 : 20,
+          status: result.status,
+          detail: result.detail,
+          time: result.status === "done" ? "همین حالا" : "در صف",
+        } : task));
+        setNotice(result.status === "done" ? "وظیفه با موفقیت تکمیل شد." : "وظیفه ثبت شد و در صف قرار گرفت.");
+      }).catch(() => setNotice("اجرای server در دسترس نبود؛ وظیفه در Local mode باقی ماند."));
+    } else {
+      window.setTimeout(() => {
+        setTasks(current => current.map(task => task.id === taskId ? { ...task, progress: 54, detail: "در حال آماده‌سازی مسیر اجرا" } : task));
+      }, 850);
+      window.setTimeout(() => {
+        setTasks(current => current.map(task => task.id === taskId ? { ...task, progress: 100, status: "done", detail: "وظیفه در محیط NavaMind تکمیل شد", time: "همین حالا" } : task));
+        setNotice("وظیفه با موفقیت تکمیل شد.");
+      }, 2600);
+    }
   };
 
   const selectPrompt = (value: string) => {
