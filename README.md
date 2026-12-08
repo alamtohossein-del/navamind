@@ -10,19 +10,63 @@ NavaMind لایه تجربه کاربر است. Hermes Agent هسته ارکست
 
 ## اجرای محلی
 
-پیش‌نیازها Node.js و pnpm هستند.
+برای تست نسخه فعلی به خرید API هوش مصنوعی، توکن Telegram یا حساب GitHub نیاز ندارید. این نسخه داشبورد و جریان نمایشی وظایف را اجرا می‌کند و اتصال‌های بیرونی در مراحل بعد به‌صورت اختیاری اضافه می‌شوند.
+
+### پیش‌نیازها
+
+Node.js نسخه ۲۰ یا جدیدتر و Git را نصب کنید. پروژه با pnpm نسخه `10.18.0` تنظیم شده است. اگر pnpm روی سیستم شما نصب نیست، Corepack را فعال کنید.
+
+### Linux و macOS
 
 ```bash
+git clone https://github.com/alamtohossein-del/navamind.git
+cd navamind
+corepack enable
+corepack prepare pnpm@10.18.0 --activate
 pnpm install
 pnpm dev
 ```
 
-سپس `http://localhost:3000` را باز کنید. برای بررسی types و ساخت production:
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/alamtohossein-del/navamind.git
+Set-Location navamind
+corepack enable
+corepack prepare pnpm@10.18.0 --activate
+pnpm install
+pnpm dev
+```
+
+پس از اجرای فرمان توسعه، آدرس `http://localhost:3000` را در مرورگر باز کنید. برای توقف سرور، در همان ترمینال `Ctrl+C` بزنید. برای تغییر پورت در Linux یا macOS از `PORT=3001 pnpm dev` و در PowerShell از `$env:PORT=3001; pnpm dev` استفاده کنید.
+
+### بررسی کد و ساخت production
 
 ```bash
 pnpm check
 pnpm build
+pnpm start
 ```
+
+فرمان `pnpm check` خطاهای TypeScript را بررسی می‌کند. فرمان `pnpm build` خروجی production را در `dist/` می‌سازد. پس از build، `pnpm start` سرور production را روی پورت ۳۰۰۰ اجرا می‌کند.
+
+### تست endpoint سلامت
+
+در حالی که سرور در حال اجراست، این آدرس باید پاسخ JSON بدهد:
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+پاسخ درست این است:
+
+```json
+{"status":"ok"}
+```
+
+### نکات نسخه فعلی
+
+وظایف این نسخه برای نمایش تجربه کاربری در state مرورگر ساخته می‌شوند و هنوز در database ذخیره نمی‌شوند. Hermes، Telegram، Browser Use و Model Gateway در رابط کاربری به‌عنوان نقاط اتصال معماری نمایش داده شده‌اند؛ آداپتورهای واقعی آن‌ها در مراحل بعد اضافه می‌شوند. بنابراین نبودن secret یا فایل `.env` مانع اجرای نسخه فعلی نیست.
 
 ## نصب به‌صورت اپ
 
