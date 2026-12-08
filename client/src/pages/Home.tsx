@@ -1,4 +1,6 @@
 import { startLogin } from "@/const";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { trpc } from "@/lib/trpc";
 import {
   Activity,
   ArrowUpLeft,
@@ -101,6 +103,40 @@ function isStoredTask(value: unknown): value is Task {
     (task.status === "running" || task.status === "queued" || task.status === "done");
 }
 
+function toPersistedTask(task: Task) {
+  return {
+    clientId: String(task.id),
+    title: task.title,
+    detail: task.detail,
+    status: task.status,
+    progress: task.progress,
+    channel: task.channel,
+    taskTime: task.time,
+  };
+}
+
+function fromPersistedTask(task: {
+  id: number;
+  clientId: string;
+  title: string;
+  detail: string;
+  status: TaskStatus;
+  progress: number;
+  channel: string;
+  taskTime: string;
+}): Task {
+  const clientId = Number(task.clientId);
+  return {
+    id: Number.isFinite(clientId) ? clientId : task.id,
+    title: task.title,
+    detail: task.detail,
+    status: task.status,
+    progress: task.progress,
+    channel: task.channel,
+    time: task.taskTime,
+  };
+}
+
 const navItems = [
   { label: "اتاق فرمان", icon: LayoutDashboard },
   { label: "وظایف من", icon: Check },
@@ -166,12 +202,22 @@ function ToolRow({
 }
 
 export default function Home() {
+  const { isAuthenticated } = useAuth();
+  const taskQuery = trpc.tasks.list.useQuery(undefined, {
+    enabled: isAuthenticated,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const taskUpsert = trpc.tasks.upsert.useMutation();
+  const upsertTask = taskUpsert.mutateAsync;
   const [tasks, setTasks] = useState<Task[]>(loadLocalTasks);
   const [prompt, setPrompt] = useState("");
   const [activeNav, setActiveNav] = useState("اتاق فرمان");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [taskFilter, setTaskFilter] = useState<TaskFilter>("all");
+  const [serverSyncReady, setServerSyncReady] = useState(false);
+  const [serverSyncError, setServerSyncError] = useState(false);
 
   useEffect(() => {
     try {
@@ -180,6 +226,31 @@ export default function Home() {
       setNotice("فضای ذخیره‌سازی مرورگر در دسترس نیست؛ وظایف فقط تا زمان بازبودن صفحه نگه داشته می‌شوند.");
     }
   }, [tasks]);
+
+  useEffect(() => {
+    if (!isAuthenticated || taskQuery.isLoading || serverSyncReady) return;
+    if (taskQuery.error) {
+      setServerSyncError(true);
+      setNotice("اتصال پایدار در دسترس نیست؛ Local mode فعال ماند.");
+      return;
+    }
+    if (!taskQuery.data) return;
+
+    const persistedTasks = taskQuery.data.map(fromPersistedTask);
+    if (persistedTasks.length > 0) {
+      setTasks(persistedTasks);
+      setTaskFilter("all");
+    }
+    setServerSyncReady(true);
+  }, [isAuthenticated, serverSyncReady, taskQuery.data, taskQuery.error, taskQuery.isLoading]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !serverSyncReady || serverSyncError || tasks.length === 0) return;
+    void Promise.all(tasks.map(task => upsertTask(toPersistedTask(task)))).catch(() => {
+      setServerSyncError(true);
+      setNotice("ذخیره‌سازی ابری موقتاً در دسترس نیست؛ داده‌های محلی حفظ شدند.");
+    });
+  }, [isAuthenticated, serverSyncError, serverSyncReady, tasks, upsertTask]);
 
   const stats = useMemo(() => {
     const running = tasks.filter(task => task.status === "running").length;
@@ -343,7 +414,7 @@ export default function Home() {
           <button className="icon-button menu-trigger" onClick={() => setMobileMenuOpen(true)} aria-label="باز کردن منو"><Menu size={20} /></button>
           <div className="breadcrumb"><span>NavaMind</span><ChevronLeft size={15} /><strong>{activeNav}</strong></div>
           <div className="topbar-actions">
-            <span className="local-mode-pill"><HardDrive size={13} /> Local mode</span>
+            <span className="local-mode-pill"><HardDrive size={13} /> {serverSyncReady && !serverSyncError ? "Cloud sync" : "Local mode"}</span>
             <button className="install-button" onClick={() => setNotice("از منوی مرورگر گزینه نصب NavaMind را انتخاب کنید.")}><Plus size={16} /> نصب اپ</button>
             <button className="icon-button" aria-label="اعلان‌ها"><Radio size={18} /></button>
             <button className="user-avatar" onClick={() => { try { startLogin(); } catch { setNotice("ورود در محیط انتشار فعال می‌شود."); } }} aria-label="ورود به حساب">ح</button>

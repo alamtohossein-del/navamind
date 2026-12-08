@@ -148,7 +148,7 @@ export async function getUserByOpenId(openId: string) {
 
 export async function listTasksForUser(userId: number): Promise<Task[]> {
   const db = await getDb();
-  if (!db) return [];
+  if (!db) throw new Error("Database is not available");
   return db
     .select()
     .from(tasks)
