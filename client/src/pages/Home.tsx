@@ -16,6 +16,7 @@ import {
   Github,
   Globe2,
   HardDrive,
+  History,
   LayoutDashboard,
   Link2,
   Menu,
@@ -48,6 +49,14 @@ type Task = {
   progress: number;
   channel: string;
   time: string;
+};
+
+type TaskEvent = {
+  id: number;
+  event: string;
+  detail: string;
+  progress: number;
+  createdAt: string | Date;
 };
 
 const initialTasks: Task[] = [
@@ -152,6 +161,13 @@ const statusCopy: Record<TaskStatus, { label: string; className: string }> = {
   done: { label: "تکمیل شده", className: "status-done" },
 };
 
+function eventLabel(event: string) {
+  if (event === "running") return "شروع اجرا";
+  if (event === "queued") return "در صف اجرا";
+  if (event === "done" || event === "completed") return "تکمیل شد";
+  return event;
+}
+
 function LogoMark({ small = false }: { small?: boolean }) {
   return (
     <div className={`logo-mark ${small ? "logo-mark-small" : ""}`} aria-hidden="true">
@@ -214,6 +230,11 @@ export default function Home() {
     retry: false,
     refetchOnWindowFocus: false,
   });
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
+  const taskHistoryQuery = trpc.tasks.history.useQuery(
+    { clientId: selectedTaskId === null ? "-" : String(selectedTaskId) },
+    { enabled: isAuthenticated && selectedTaskId !== null, retry: false, refetchOnWindowFocus: false },
+  );
   const taskUpsert = trpc.tasks.upsert.useMutation();
   const taskExecute = trpc.tasks.execute.useMutation();
   const upsertTask = taskUpsert.mutateAsync;
@@ -249,6 +270,7 @@ export default function Home() {
     if (persistedTasks.length > 0) {
       setTasks(persistedTasks);
       setTaskFilter("all");
+      setSelectedTaskId(current => current ?? persistedTasks[0].id);
     }
     setServerSyncReady(true);
   }, [isAuthenticated, serverSyncReady, taskQuery.data, taskQuery.error, taskQuery.isLoading]);
@@ -259,7 +281,13 @@ export default function Home() {
       setServerSyncError(true);
       setNotice("ذخیره‌سازی ابری موقتاً در دسترس نیست؛ داده‌های محلی حفظ شدند.");
     });
-  }, [isAuthenticated, serverSyncError, serverSyncReady, tasks, upsertTask]);
+  }, [isAuthenticated, serverSyncReady, serverSyncError, tasks, upsertTask]);
+
+  useEffect(() => {
+    if (selectedTaskId !== null && !tasks.some(task => task.id === selectedTaskId)) {
+      setSelectedTaskId(tasks[0]?.id ?? null);
+    }
+  }, [selectedTaskId, tasks]);
 
   const stats = useMemo(() => {
     const running = tasks.filter(task => task.status === "running").length;
@@ -273,6 +301,8 @@ export default function Home() {
     return tasks;
   }, [taskFilter, tasks]);
 
+  const selectedTask = tasks.find(task => task.id === selectedTaskId);
+
   const submitTask = (event: FormEvent) => {
     event.preventDefault();
     const cleanPrompt = prompt.trim();
@@ -282,6 +312,7 @@ export default function Home() {
     }
 
     const taskId = Date.now();
+    setSelectedTaskId(taskId);
     setTasks(current => [
       {
         id: taskId,
@@ -311,6 +342,7 @@ export default function Home() {
           detail: result.detail,
           time: result.status === "done" ? "همین حالا" : "در صف",
         } : task));
+        void taskHistoryQuery.refetch();
         setNotice(result.status === "done" ? "وظیفه با موفقیت تکمیل شد." : "وظیفه ثبت شد و در صف قرار گرفت.");
       }).catch(() => setNotice("اجرای server در دسترس نبود؛ وظیفه در Local mode باقی ماند."));
     } else {
@@ -497,13 +529,20 @@ export default function Home() {
               <div className="panel-heading"><div><p className="section-kicker">LIVE FEED</p><h2>صف وظایف</h2></div><div className="task-panel-actions"><div className="task-filters"><button className={taskFilter === "all" ? "is-selected" : ""} onClick={() => setTaskFilter("all")}>همه</button><button className={taskFilter === "active" ? "is-selected" : ""} onClick={() => setTaskFilter("active")}>فعال</button><button className={taskFilter === "done" ? "is-selected" : ""} onClick={() => setTaskFilter("done")}>تکمیل‌شده</button></div><button className="panel-icon-button" onClick={exportWorkspace} aria-label="دانلود پشتیبان workspace"><Download size={15} /></button><button className="panel-icon-button" onClick={importWorkspace} aria-label="بازیابی workspace از فایل"><Upload size={15} /></button><button className="panel-icon-button" onClick={resetWorkspace} aria-label="بازگردانی داده‌های نمونه"><RotateCcw size={15} /></button></div></div>
               <div className="task-list">
                 {visibleTasks.slice(0, 4).map(task => (
-                  <article className="task-item" key={task.id}>
+                  <article className={`task-item ${selectedTaskId === task.id ? "is-selected" : ""}`} key={task.id} onClick={() => setSelectedTaskId(task.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedTaskId(task.id); } }} role="button" tabIndex={0}>
                     <div className={`task-status-mark ${task.status}`}><TaskStatusIcon status={task.status} /></div>
                     <div className="task-main"><div className="task-title-line"><h3>{task.title}</h3><StatusBadge status={task.status} /></div><p>{task.detail}</p><div className="task-meta"><span><Clock3 size={13} />{task.time}</span><span><Globe2 size={13} />{task.channel}</span></div></div>
                     <div className="task-progress-wrap"><strong>{task.progress}%</strong><div className="task-progress"><span style={{ width: `${task.progress}%` }} /></div></div>
                   </article>
                 ))}
                 {visibleTasks.length === 0 && <div className="empty-task-state"><Check size={18} /><span>در این فیلتر وظیفه‌ای وجود ندارد.</span></div>}
+              </div>
+              <div className="task-history">
+                <div className="history-heading"><div><p className="section-kicker">APPEND-ONLY LOG</p><h3><History size={15} /> تاریخچهٔ وظیفه{selectedTask ? `: ${selectedTask.title}` : ""}</h3></div><span>{taskHistoryQuery.data?.length ?? 0} رویداد</span></div>
+                {selectedTaskId === null && <div className="history-empty">برای مشاهدهٔ تاریخچه، یک وظیفه را انتخاب کنید.</div>}
+                {selectedTaskId !== null && taskHistoryQuery.isLoading && <div className="history-empty">در حال دریافت تاریخچه...</div>}
+                {selectedTaskId !== null && !taskHistoryQuery.isLoading && (taskHistoryQuery.data?.length ?? 0) === 0 && <div className="history-empty">هنوز رویدادی برای این وظیفه ثبت نشده است.</div>}
+                {!!taskHistoryQuery.data?.length && <div className="history-timeline">{(taskHistoryQuery.data as TaskEvent[]).map(event => <div className="history-event" key={event.id}><span className={`history-dot history-dot-${event.event}`} /><div><strong>{eventLabel(event.event)}</strong><p>{event.detail}</p></div><time>{new Date(event.createdAt).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })}</time><b>{event.progress}%</b></div>)}</div>}
               </div>
             </section>
 
