@@ -1,4 +1,4 @@
-const CACHE_NAME = "navamind-shell-v1";
+const CACHE_NAME = "navamind-shell-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/navamind-mark.svg"];
 
 self.addEventListener("install", event => {
@@ -17,7 +17,26 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match("/").then(response => response || Response.error()))
+    );
+    return;
+  }
+
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request).then(response => response || caches.match("/")))
+    caches.match(event.request).then(cached => {
+      const refresh = fetch(event.request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          void caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return response;
+      }).catch(() => cached || caches.match("/"));
+      return cached || refresh;
+    }).catch(() => caches.match("/"))
   );
 });
