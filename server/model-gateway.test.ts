@@ -34,4 +34,22 @@ describe("Model Gateway", () => {
     expect(request.mock.calls[0][1].headers.authorization).toBe("Bearer server-secret");
     expect(JSON.parse(request.mock.calls[0][1].body).max_tokens).toBe(512);
   });
+
+  it("rejects unsupported providers before making a network request", async () => {
+    vi.stubEnv("MODEL_GATEWAY_PROVIDER", "unknown");
+    vi.stubEnv("MODEL_GATEWAY_ENDPOINT", "https://models.example");
+    vi.stubEnv("MODEL_GATEWAY_MODEL", "small-model");
+    const request = vi.fn();
+    vi.stubGlobal("fetch", request);
+    await expect(generateWithModelGateway({ messages: [{ role: "user", content: "سلام" }] })).rejects.toThrow("Unsupported Model Gateway provider");
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("surfaces upstream HTTP failures for the task runner", async () => {
+    vi.stubEnv("MODEL_GATEWAY_PROVIDER", "openai-compatible");
+    vi.stubEnv("MODEL_GATEWAY_ENDPOINT", "https://models.example");
+    vi.stubEnv("MODEL_GATEWAY_MODEL", "small-model");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("upstream error", { status: 503 })));
+    await expect(generateWithModelGateway({ messages: [{ role: "user", content: "سلام" }] })).rejects.toThrow("HTTP 503");
+  });
 });
