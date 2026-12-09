@@ -342,6 +342,13 @@ export default function Home() {
     }
   };
 
+  const removeMissingServerTasks = (nextTasks: Task[]) => {
+    if (!isAuthenticated || !serverSyncReady || serverSyncError || !taskQuery.data) return;
+    const nextIds = new Set(nextTasks.map(task => String(task.id)));
+    void Promise.all(taskQuery.data.filter(task => !nextIds.has(task.clientId)).map(task => taskRemove.mutateAsync({ clientId: task.clientId })))
+      .catch(() => setNotice("همگام‌سازی حذف‌های workspace کامل نشد؛ داده‌های محلی حفظ شدند."));
+  };
+
   const submitTask = (event: FormEvent) => {
     event.preventDefault();
     const cleanPrompt = prompt.trim();
@@ -424,6 +431,7 @@ export default function Home() {
           throw new Error("invalid workspace");
         }
         setTasks(payload.tasks);
+        removeMissingServerTasks(payload.tasks);
         setTaskFilter("all");
         setNotice(`${payload.tasks.length} وظیفه از پشتیبان بازیابی شد.`);
       } catch {
@@ -435,6 +443,7 @@ export default function Home() {
 
   const resetWorkspace = () => {
     setTasks(initialTasks);
+    removeMissingServerTasks(initialTasks);
     setTaskFilter("all");
     setNotice("داده‌های نمونه NavaMind دوباره بارگذاری شدند.");
   };
