@@ -233,7 +233,7 @@ export default function Home() {
   });
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
   const taskHistoryQuery = trpc.tasks.history.useQuery(
-    { clientId: selectedTaskId === null ? "-" : String(selectedTaskId) },
+    { clientId: selectedTaskId === null ? "-" : String(selectedTaskId), limit: 50 },
     { enabled: isAuthenticated && selectedTaskId !== null, retry: false, refetchOnWindowFocus: false },
   );
   const trpcUtils = trpc.useUtils();
@@ -357,7 +357,7 @@ export default function Home() {
           detail: result.detail,
           time: result.status === "done" ? "همین حالا" : "در صف",
         } : task));
-        void trpcUtils.tasks.history.invalidate({ clientId: String(taskId) });
+        void trpcUtils.tasks.history.invalidate({ clientId: String(taskId), limit: 50 });
         setNotice(result.status === "done" ? "وظیفه با موفقیت تکمیل شد." : "وظیفه ثبت شد و در صف قرار گرفت.");
       }).catch(() => setNotice("اجرای server در دسترس نبود؛ وظیفه در Local mode باقی ماند."));
     } else {

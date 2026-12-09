@@ -39,7 +39,7 @@ export const appRouter = router({
 
   tasks: router({
     list: protectedProcedure.query(({ ctx }) => listTasksForUser(ctx.user.id)),
-    history: protectedProcedure.input(z.object({ clientId: z.string().min(1).max(64) })).query(({ ctx, input }) => listTaskEventsForUser(ctx.user.id, input.clientId)),
+    history: protectedProcedure.input(z.object({ clientId: z.string().min(1).max(64), limit: z.number().int().min(1).max(100).optional() })).query(({ ctx, input }) => listTaskEventsForUser(ctx.user.id, input.clientId, input.limit)),
     upsert: protectedProcedure
       .input(taskInput)
       .mutation(({ ctx, input }) => upsertTaskForUser(ctx.user.id, input)),

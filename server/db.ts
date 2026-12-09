@@ -191,10 +191,11 @@ export async function recordTaskEvent(userId: number, event: Omit<InsertTaskEven
   await db.insert(taskEvents).values({ ...event, userId });
 }
 
-export async function listTaskEventsForUser(userId: number, clientId: string): Promise<TaskEvent[]> {
+export async function listTaskEventsForUser(userId: number, clientId: string, limit = 100): Promise<TaskEvent[]> {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
   return db.select().from(taskEvents)
     .where(and(eq(taskEvents.userId, userId), eq(taskEvents.clientId, clientId)))
-    .orderBy(desc(taskEvents.createdAt));
+    .orderBy(desc(taskEvents.createdAt))
+    .limit(Math.min(Math.max(limit, 1), 100));
 }
