@@ -43,6 +43,13 @@
       "when": 1796774700368,
       "tag": "0005_military_wild_child",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796776344524,
+      "tag": "0006_tan_starjammers",
+      "breakpoints": true
     }
   ]
 }

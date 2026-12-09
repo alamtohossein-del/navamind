@@ -1,0 +1,1 @@
+CREATE INDEX `task_events_user_client_created_at_idx` ON `taskEvents` (`userId`,`clientId`,`createdAt`);

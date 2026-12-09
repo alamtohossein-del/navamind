@@ -4,6 +4,7 @@ import {
   mysqlTable,
   text,
   timestamp,
+  index,
   uniqueIndex,
   varchar,
 } from "drizzle-orm/mysql-core";
@@ -63,15 +64,25 @@ export const tasks = mysqlTable(
 export type Task = typeof tasks.$inferSelect;
 export type InsertTask = typeof tasks.$inferInsert;
 
-export const taskEvents = mysqlTable("taskEvents", {
-  id: int("id").autoincrement().primaryKey(),
-  userId: int("userId").notNull().references(() => users.id),
-  clientId: varchar("clientId", { length: 64 }).notNull(),
-  event: varchar("event", { length: 32 }).notNull(),
-  detail: text("detail").notNull(),
-  progress: int("progress").notNull().default(0),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
+export const taskEvents = mysqlTable(
+  "taskEvents",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull().references(() => users.id),
+    clientId: varchar("clientId", { length: 64 }).notNull(),
+    event: varchar("event", { length: 32 }).notNull(),
+    detail: text("detail").notNull(),
+    progress: int("progress").notNull().default(0),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  table => ({
+    userClientCreatedAt: index("task_events_user_client_created_at_idx").on(
+      table.userId,
+      table.clientId,
+      table.createdAt,
+    ),
+  }),
+);
 
 export type TaskEvent = typeof taskEvents.$inferSelect;
 export type InsertTaskEvent = typeof taskEvents.$inferInsert;
