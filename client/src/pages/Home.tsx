@@ -576,10 +576,10 @@ export default function Home() {
           {notice && <div className="notice-bar"><Sparkles size={16} />{notice}<button onClick={() => setNotice("")} aria-label="بستن پیام"><X size={15} /></button></div>}
 
           <section className="stats-grid" aria-label="خلاصه عملکرد">
-            <div className="stat-card"><div className="stat-icon stat-icon-green"><Activity size={18} /></div><span>وظایف فعال</span><strong>{stats.running.toString().padStart(2, "0")}</strong><small><span className="trend-up">+۲</span> در یک ساعت اخیر</small></div>
-            <div className="stat-card"><div className="stat-icon stat-icon-purple"><Check size={18} /></div><span>تکمیل‌شده امروز</span><strong>{stats.done}</strong><small><span className="trend-up">+۱۸٪</span> نسبت به دیروز</small></div>
+            <div className="stat-card"><div className="stat-icon stat-icon-green"><Activity size={18} /></div><span>وظایف فعال</span><strong>{stats.running.toString().padStart(2, "0")}</strong><small><span className="trend-up">زنده</span> در workspace فعلی</small></div>
+            <div className="stat-card"><div className="stat-icon stat-icon-purple"><Check size={18} /></div><span>تکمیل‌شده</span><strong>{stats.done}</strong><small><span className="trend-up">واقعی</span> از داده‌های ذخیره‌شده</small></div>
             <div className="stat-card"><div className="stat-icon stat-icon-orange"><Wrench size={18} /></div><span>اتصال‌های آماده</span><strong>{String(readyConnections).padStart(2, "0")}</strong><small><span className="status-word">{readyConnections > 0 ? "فعال" : "در انتظار تنظیم"}</span> در این لحظه</small></div>
-            <div className="stat-card stat-card-accent"><div className="stat-orbit"><Zap size={18} /></div><span>زمان پاسخ میانگین</span><strong>۱.۸<span>ثانیه</span></strong><small><span className="trend-up">سریع‌تر</span> با Hermes</small></div>
+            <div className="stat-card stat-card-accent"><div className="stat-orbit"><Zap size={18} /></div><span>زمان پاسخ میانگین</span><strong>—</strong><small><span className="trend-up">در حال جمع‌آوری</span> داده‌های اجرا</small></div>
           </section>
 
           <div className="dashboard-columns">
