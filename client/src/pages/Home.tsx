@@ -37,7 +37,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 type TaskStatus = "running" | "queued" | "done";
 type TaskFilter = "all" | "active" | "done";
@@ -256,6 +256,18 @@ export default function Home() {
   const [taskFilter, setTaskFilter] = useState<TaskFilter>("all");
   const [serverSyncReady, setServerSyncReady] = useState(false);
   const [serverSyncError, setServerSyncError] = useState(false);
+  const promptInputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        promptInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -574,16 +586,16 @@ export default function Home() {
             <div className="command-panel-glow" />
             <div className="command-heading"><div className="command-symbol"><Command size={19} /></div><span>فرمان جدید</span><span className="command-shortcut">⌘ K</span></div>
             <form onSubmit={submitTask}>
-              <textarea value={prompt} onChange={event => setPrompt(event.target.value)} placeholder="مثلاً: یک برنامه انتشار برای نسخه اول محصولم آماده کن..." rows={3} aria-label="درخواست جدید" />
+              <textarea ref={promptInputRef} value={prompt} onChange={event => setPrompt(event.target.value)} placeholder="مثلاً: یک برنامه انتشار برای نسخه اول محصولم آماده کن..." rows={3} aria-label="درخواست جدید" />
               <div className="command-footer">
                 <div className="command-tools"><button type="button" className="text-tool"><Plus size={16} /> ابزار</button><button type="button" className="text-tool"><PaperclipIcon /> پیوست</button></div>
-                <button type="submit" className="run-button"><span>وظیفه را اجرا کن</span><Send size={16} /></button>
+                <button type="submit" className="run-button" disabled={taskExecute.isPending}><span>{taskExecute.isPending ? "در حال اجرا..." : "وظیفه را اجرا کن"}</span><Send size={16} /></button>
               </div>
             </form>
             <div className="quick-prompts">{quickPrompts.map(item => <button key={item} onClick={() => selectPrompt(item)}>{item}<ArrowUpLeft size={13} /></button>)}</div>
           </section>
 
-          {notice && <div className="notice-bar"><Sparkles size={16} />{notice}<button onClick={() => setNotice("")} aria-label="بستن پیام"><X size={15} /></button></div>}
+          {notice && <div className="notice-bar" role="status" aria-live="polite"><Sparkles size={16} />{notice}<button onClick={() => setNotice("")} aria-label="بستن پیام"><X size={15} /></button></div>}
 
           <section className="stats-grid" aria-label="خلاصه عملکرد">
             <div className="stat-card"><div className="stat-icon stat-icon-green"><Activity size={18} /></div><span>وظایف فعال</span><strong>{stats.running.toString().padStart(2, "0")}</strong><small><span className="trend-up">زنده</span> در workspace فعلی</small></div>

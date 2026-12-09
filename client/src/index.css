@@ -176,6 +176,7 @@ h1 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.045em; line-height: 1.
 .text-tool:hover { color: #b4d6d2; }
 .run-button { display: flex; align-items: center; gap: 9px; color: #071317; border: 0; background: #54e1c1; border-radius: 8px; padding: 9px 13px; font-weight: 700; font-size: 10px; transition: .2s ease; }
 .run-button:hover { background: #82efd8; transform: translateY(-1px); }
+.run-button:disabled { opacity: .6; cursor: wait; transform: none; }
 .quick-prompts { display: flex; align-items: center; gap: 7px; margin-top: 14px; position: relative; flex-wrap: wrap; }
 .quick-prompts button { color: #71909a; border: 1px solid #27404a; background: rgba(8, 21, 28, .22); border-radius: 99px; padding: 6px 9px; display: flex; align-items: center; gap: 7px; font-size: 9px; transition: .2s ease; }
 .quick-prompts button:hover { color: #b1e9dc; border-color: #3e6c6a; }
