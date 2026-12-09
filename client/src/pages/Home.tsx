@@ -258,11 +258,14 @@ export default function Home() {
   const [serverSyncError, setServerSyncError] = useState(false);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
-    } catch {
-      setNotice("فضای ذخیره‌سازی مرورگر در دسترس نیست؛ وظایف فقط تا زمان بازبودن صفحه نگه داشته می‌شوند.");
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+      } catch {
+        setNotice("فضای ذخیره‌سازی مرورگر در دسترس نیست؛ وظایف فقط تا زمان بازبودن صفحه نگه داشته می‌شوند.");
+      }
+    }, 150);
+    return () => window.clearTimeout(timer);
   }, [tasks]);
 
   useEffect(() => {
