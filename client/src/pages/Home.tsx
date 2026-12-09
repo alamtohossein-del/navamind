@@ -319,6 +319,29 @@ export default function Home() {
     }
   };
 
+  const retryTask = (task: Task) => {
+    setSelectedTaskId(task.id);
+    setTasks(current => current.map(item => item.id === task.id ? {
+      ...item,
+      status: "running",
+      progress: 20,
+      detail: "Hermes اجرای دوباره را آغاز کرد",
+      time: "اکنون",
+    } : item));
+    if (isAuthenticated && serverSyncReady && !serverSyncError) {
+      void taskExecute.mutateAsync({ clientId: String(task.id), title: task.title, detail: task.detail, channel: task.channel }).then(result => {
+        setTasks(current => current.map(item => item.id === task.id ? { ...item, status: result.status, progress: result.status === "done" ? 100 : 20, detail: result.detail, time: result.status === "done" ? "همین حالا" : "در صف" } : item));
+        void trpcUtils.tasks.history.invalidate({ clientId: String(task.id), limit: 50 });
+        setNotice(result.status === "done" ? "وظیفه دوباره با موفقیت تکمیل شد." : "وظیفه برای تلاش دوباره در صف قرار گرفت.");
+      }).catch(() => setNotice("تلاش دوباره در server انجام نشد؛ وضعیت Local mode حفظ شد."));
+    } else {
+      window.setTimeout(() => {
+        setTasks(current => current.map(item => item.id === task.id ? { ...item, status: "done", progress: 100, detail: "وظیفه پس از تلاش دوباره تکمیل شد", time: "همین حالا" } : item));
+        setNotice("وظیفه پس از تلاش دوباره تکمیل شد.");
+      }, 1200);
+    }
+  };
+
   const submitTask = (event: FormEvent) => {
     event.preventDefault();
     const cleanPrompt = prompt.trim();
@@ -549,6 +572,7 @@ export default function Home() {
                     <div className={`task-status-mark ${task.status}`}><TaskStatusIcon status={task.status} /></div>
                     <div className="task-main"><div className="task-title-line"><h3>{task.title}</h3><StatusBadge status={task.status} /></div><p>{task.detail}</p><div className="task-meta"><span><Clock3 size={13} />{task.time}</span><span><Globe2 size={13} />{task.channel}</span></div></div>
                     <div className="task-progress-wrap"><strong>{task.progress}%</strong><div className="task-progress"><span style={{ width: `${task.progress}%` }} /></div></div>
+                    {(task.status === "queued" || task.status === "running") && <button className="task-retry-button" onClick={event => { event.stopPropagation(); retryTask(task); }} aria-label={`اجرای دوباره وظیفه ${task.title}`}><RotateCcw size={13} /></button>}
                     <button className="task-delete-button" onClick={event => { event.stopPropagation(); removeTask(task); }} aria-label={`حذف وظیفه ${task.title}`}><Trash2 size={14} /></button>
                   </article>
                 ))}

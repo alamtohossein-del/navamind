@@ -241,6 +241,8 @@ h1 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.045em; line-height: 1.
 .task-progress span { height: 100%; display: block; border-radius: inherit; background: #54e1c1; transition: width .5s ease; }
 .task-delete-button { width: 27px; height: 27px; flex: 0 0 27px; display: inline-flex; align-items: center; justify-content: center; color: #637881; background: transparent; border: 1px solid transparent; border-radius: 7px; }
 .task-delete-button:hover { color: #f39a9a; background: #32262d; border-color: #59353d; }
+.task-retry-button { width: 27px; height: 27px; flex: 0 0 27px; display: inline-flex; align-items: center; justify-content: center; color: #83cbbb; background: transparent; border: 1px solid transparent; border-radius: 7px; }
+.task-retry-button:hover { color: #a9f1dd; background: #19383a; border-color: #32615d; }
 .empty-task-state { min-height: 120px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #6e848b; font-size: 10px; }
 .task-history { border-top: 1px solid #1b2a36; padding: 16px 19px 17px; background: rgba(9, 16, 24, .35); }
 .history-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
