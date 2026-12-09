@@ -69,4 +69,4 @@ jobs:
             sleep 1
           done
           test "$(curl --fail --silent http://127.0.0.1:3000/api/health)" = '{"status":"ok"}'
-          curl --fail --silent http://127.0.0.1:3000/api/platform/config.js | grep -q 'window.__NAVAMIND_CONFIG__'
+          curl --fail --silent http://127.0.0.1:3000/api/platform/config.js | grep -q 'window.__MANUS_CONFIG__'
