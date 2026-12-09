@@ -50,6 +50,33 @@ pnpm start
 
 فرمان `pnpm check` خطاهای TypeScript را بررسی می‌کند. فرمان `pnpm build` خروجی production را در `dist/` می‌سازد. پس از build، `pnpm start` سرور production را روی پورت ۳۰۰۰ اجرا می‌کند.
 
+### اجرای production با Docker
+
+برای ساخت و اجرای image production:
+
+```bash
+docker build --tag navamind:local .
+docker run --rm --name navamind -p 3000:3000 navamind:local
+```
+
+پس از آماده‌شدن container، endpoint سلامت و runtime config را بررسی کنید:
+
+```bash
+curl --fail http://localhost:3000/api/health
+curl --fail http://localhost:3000/api/platform/config.js
+```
+
+### تست بار سبک
+
+سرور production را روی پورت ۳۰۰۰ یا ۴۱۷۳ اجرا کنید و سپس تعداد درخواست و concurrency را مشخص کنید. آرگومان چهارم اختیاری و مسیر endpoint است:
+
+```bash
+pnpm test:load -- http://127.0.0.1:3000 2000 100 /api/health
+pnpm test:load -- http://127.0.0.1:3000 1000 50 /api/platform/config.js
+```
+
+خروجی شامل نرخ موفقیت، throughput و latencyهای p50، p95 و p99 است. این ابزار برای smoke/performance check محیط staging است و جایگزین آزمون ظرفیت با دادهٔ production یا ابزار تخصصی توزیع‌شده نیست.
+
 ### ذخیره‌سازی اختیاری در MySQL
 
 نسخهٔ فعلی بدون `DATABASE_URL` همچنان در Local mode اجرا می‌شود. برای فعال‌کردن ذخیره‌سازی وظایف برای کاربران واردشده، مقدار `DATABASE_URL` را تنظیم کنید و migrationها را اجرا کنید:
@@ -126,7 +153,7 @@ curl http://localhost:3000/api/health
 
 وظایف بدون ورود همچنان در `localStorage` مرورگر ذخیره می‌شوند و بعد از refresh باقی می‌مانند؛ کاربران واردشده در صورت تنظیم MySQL از ذخیره‌سازی مشترک استفاده می‌کنند. از دکمه دانلود در صف وظایف برای ساخت backup JSON و از دکمه upload برای بازیابی همان فایل استفاده کنید. Telegram، Browser Use و Model Gateway به‌صورت adapterهای اختیاری و غیرفعال در نبود secret اجرا می‌شوند؛ بنابراین نبودن secret یا فایل `.env` مانع اجرای نسخه فعلی نیست.
 
-هر push و pull request روی GitHub به‌وسیله GitHub Actions بررسی می‌شود. این workflow نصب وابستگی‌ها، `pnpm check` و `pnpm build` را اجرا می‌کند؛ برای اجرای آن به سرور یا secret اضافی نیاز نیست.
+هر push و pull request روی GitHub به‌وسیله GitHub Actions بررسی می‌شود. این workflow نصب وابستگی‌ها، typecheck، تست، coverage، audit، build و ساخت image production را اجرا می‌کند؛ سپس container را بالا می‌آورد و endpointهای health و runtime config را smoke-test می‌کند. برای اجرای آن به سرور یا secret اضافی نیاز نیست.
 
 ## نصب به‌صورت اپ
 

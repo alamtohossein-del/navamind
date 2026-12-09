@@ -48,3 +48,25 @@ jobs:
 
       - name: Production container build
         run: docker build --tag navamind:ci .
+
+      - name: Production container smoke test
+        run: |
+          set -euo pipefail
+          docker run --detach --rm --name navamind-ci -p 3000:3000 navamind:ci
+          cleanup() {
+            docker logs navamind-ci || true
+            docker stop navamind-ci >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health >/dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              echo "Container health endpoint did not become ready"
+              exit 1
+            fi
+            sleep 1
+          done
+          test "$(curl --fail --silent http://127.0.0.1:3000/api/health)" = '{"status":"ok"}'
+          curl --fail --silent http://127.0.0.1:3000/api/platform/config.js | grep -q 'window.__NAVAMIND_CONFIG__'
