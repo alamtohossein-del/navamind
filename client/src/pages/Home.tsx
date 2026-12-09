@@ -451,7 +451,15 @@ export default function Home() {
   const handleNav = (label: string) => {
     setActiveNav(label);
     setMobileMenuOpen(false);
-    if (label !== "اتاق فرمان") setNotice(`${label} در نسخه بعدی به‌صورت کامل فعال می‌شود.`);
+    if (label === "وظایف من") {
+      window.requestAnimationFrame(() => document.getElementById("tasks-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      setNotice("");
+    } else if (label === "اتصال‌ها") {
+      window.requestAnimationFrame(() => document.getElementById("system-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      setNotice("");
+    } else if (label === "اتاق فرمان") {
+      setNotice("");
+    }
   };
 
   return (
@@ -573,7 +581,7 @@ export default function Home() {
           </section>
 
           <div className="dashboard-columns">
-            <section className="panel tasks-panel">
+            <section className="panel tasks-panel" id="tasks-panel">
               <div className="panel-heading"><div><p className="section-kicker">LIVE FEED</p><h2>صف وظایف</h2></div><div className="task-panel-actions"><div className="task-filters"><button className={taskFilter === "all" ? "is-selected" : ""} onClick={() => setTaskFilter("all")}>همه</button><button className={taskFilter === "active" ? "is-selected" : ""} onClick={() => setTaskFilter("active")}>فعال</button><button className={taskFilter === "done" ? "is-selected" : ""} onClick={() => setTaskFilter("done")}>تکمیل‌شده</button></div><button className="panel-icon-button" onClick={exportWorkspace} aria-label="دانلود پشتیبان workspace"><Download size={15} /></button><button className="panel-icon-button" onClick={importWorkspace} aria-label="بازیابی workspace از فایل"><Upload size={15} /></button><button className="panel-icon-button" onClick={resetWorkspace} aria-label="بازگردانی داده‌های نمونه"><RotateCcw size={15} /></button></div></div>
               <div className="task-list">
                 {visibleTasks.slice(0, 4).map(task => (
@@ -596,7 +604,7 @@ export default function Home() {
               </div>
             </section>
 
-            <section className="panel system-panel">
+            <section className="panel system-panel" id="system-panel">
               <div className="panel-heading"><div><p className="section-kicker">SYSTEM MAP</p><h2>نقشه سیستم</h2></div><span className="system-health"><span /> سالم</span></div>
               <div className="system-core"><div className="core-ring"><div className="core-inner"><Bot size={25} /><span>H</span></div></div><div><strong>Hermes Agent</strong><span>مدیریت وظایف و تصمیم‌ها</span></div></div>
               <div className="tool-list">
