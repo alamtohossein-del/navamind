@@ -6,7 +6,7 @@ import { generateWithModelGateway } from "./model-gateway";
 import { createGitHubIssue, getLatestCommit, getRepositoryStatus } from "./github-adapter";
 import { getConnectionStatus } from "./connections";
 import { executeTask } from "./task-runner";
-import { deleteTaskForUser, listTasksForUser, upsertTaskForUser } from "./db";
+import { deleteTaskForUser, listTaskEventsForUser, listTasksForUser, upsertTaskForUser } from "./db";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 
@@ -39,6 +39,7 @@ export const appRouter = router({
 
   tasks: router({
     list: protectedProcedure.query(({ ctx }) => listTasksForUser(ctx.user.id)),
+    history: protectedProcedure.input(z.object({ clientId: z.string().min(1).max(64) })).query(({ ctx, input }) => listTaskEventsForUser(ctx.user.id, input.clientId)),
     upsert: protectedProcedure
       .input(taskInput)
       .mutation(({ ctx, input }) => upsertTaskForUser(ctx.user.id, input)),

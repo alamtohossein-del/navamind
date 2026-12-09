@@ -1,5 +1,5 @@
 import { generateWithModelGateway } from "./model-gateway";
-import { upsertTaskForUser } from "./db";
+import { recordTaskEvent, upsertTaskForUser } from "./db";
 
 export async function executeTask(userId: number, input: { clientId: string; title: string; detail: string; channel: string }) {
   await upsertTaskForUser(userId, {
@@ -12,6 +12,7 @@ export async function executeTask(userId: number, input: { clientId: string; tit
     taskTime: "اکنون",
   });
 
+  await recordTaskEvent(userId, { clientId: input.clientId, event: "running", detail: "وظیفه شروع شد", progress: 20 });
   const result = await generateWithModelGateway({
     messages: [{ role: "user", content: input.title }],
     maxTokens: 512,
@@ -28,5 +29,6 @@ export async function executeTask(userId: number, input: { clientId: string; tit
     channel: input.channel,
     taskTime: "همین حالا",
   });
+  await recordTaskEvent(userId, { clientId: input.clientId, event: result.status === "completed" ? "done" : "queued", detail, progress: result.status === "completed" ? 100 : 20 });
   return { status: result.status === "completed" ? "done" as const : "queued" as const, detail };
 }

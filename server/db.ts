@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
-import { InsertTask, InsertUser, tasks, Task, users } from "../drizzle/schema";
+import { InsertTask, InsertTaskEvent, InsertUser, taskEvents, tasks, Task, TaskEvent, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 // The managed database closes a connection after about 340 seconds without
@@ -179,13 +179,22 @@ export async function upsertTaskForUser(
     });
 }
 
-export async function deleteTaskForUser(
-  userId: number,
-  clientId: string
-): Promise<void> {
+export async function deleteTaskForUser(userId: number, clientId: string): Promise<void> {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
-  await db
-    .delete(tasks)
-    .where(and(eq(tasks.userId, userId), eq(tasks.clientId, clientId)));
+  await db.delete(tasks).where(and(eq(tasks.userId, userId), eq(tasks.clientId, clientId)));
+}
+
+export async function recordTaskEvent(userId: number, event: Omit<InsertTaskEvent, "userId">): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(taskEvents).values({ ...event, userId });
+}
+
+export async function listTaskEventsForUser(userId: number, clientId: string): Promise<TaskEvent[]> {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  return db.select().from(taskEvents)
+    .where(and(eq(taskEvents.userId, userId), eq(taskEvents.clientId, clientId)))
+    .orderBy(desc(taskEvents.createdAt));
 }

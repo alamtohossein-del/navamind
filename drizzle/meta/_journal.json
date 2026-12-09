@@ -8,6 +8,41 @@
       "when": 1788785580464,
       "tag": "0000_initial_users",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1788785580465,
+      "tag": "0001_goofy_toad",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1788785580466,
+      "tag": "0002_tiny_sabretooth",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1788785580467,
+      "tag": "0003_daffy_leech",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1788785580468,
+      "tag": "0004_powerful_alex_power",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796774700368,
+      "tag": "0005_military_wild_child",
+      "breakpoints": true
     }
   ]
 }
