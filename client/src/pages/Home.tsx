@@ -581,7 +581,7 @@ export default function Home() {
                     <div className={`task-status-mark ${task.status}`}><TaskStatusIcon status={task.status} /></div>
                     <div className="task-main"><div className="task-title-line"><h3>{task.title}</h3><StatusBadge status={task.status} /></div><p>{task.detail}</p><div className="task-meta"><span><Clock3 size={13} />{task.time}</span><span><Globe2 size={13} />{task.channel}</span></div></div>
                     <div className="task-progress-wrap"><strong>{task.progress}%</strong><div className="task-progress"><span style={{ width: `${task.progress}%` }} /></div></div>
-                    {(task.status === "queued" || task.status === "running") && <button className="task-retry-button" onClick={event => { event.stopPropagation(); retryTask(task); }} aria-label={`اجرای دوباره وظیفه ${task.title}`}><RotateCcw size={13} /></button>}
+                    {task.status === "queued" && <button className="task-retry-button" onClick={event => { event.stopPropagation(); retryTask(task); }} aria-label={`اجرای دوباره وظیفه ${task.title}`}><RotateCcw size={13} /></button>}
                     <button className="task-delete-button" onClick={event => { event.stopPropagation(); removeTask(task); }} aria-label={`حذف وظیفه ${task.title}`}><Trash2 size={14} /></button>
                   </article>
                 ))}
