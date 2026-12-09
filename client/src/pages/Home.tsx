@@ -295,9 +295,11 @@ export default function Home() {
 
   const stats = useMemo(() => {
     const running = tasks.filter(task => task.status === "running").length;
-    const done = tasks.filter(task => task.status === "done").length + 12;
+    const done = tasks.filter(task => task.status === "done").length;
     return { running, done };
   }, [tasks]);
+  const readyConnections = Object.values(connectionsQuery.data ?? {}).filter(Boolean).length;
+  const todayLabel = new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
 
   const visibleTasks = useMemo(() => {
     if (taskFilter === "active") return tasks.filter(task => task.status !== "done");
@@ -516,8 +518,8 @@ export default function Home() {
           <ExternalLink size={15} />
         </a>
         <div className="sidebar-footer">
-          <span className="online-dot" />
-          <span>همه سرویس‌ها آماده‌اند</span>
+          <span className={`online-dot ${readyConnections === 0 ? "is-offline" : ""}`} />
+          <span>{readyConnections > 0 ? `${readyConnections} اتصال آماده است` : "اتصال‌ها نیاز به تنظیم دارند"}</span>
           <span className="version-tag">v0.1</span>
         </div>
       </aside>
@@ -551,7 +553,7 @@ export default function Home() {
           </section>}
           <section className="welcome-row">
             <div>
-              <p className="eyebrow"><span className="eyebrow-dot" /> چهارشنبه، ۱۹ آذر ۱۴۰۵</p>
+              <p className="eyebrow"><span className="eyebrow-dot" /> {todayLabel}</p>
               <h1>چه چیزی را جلو ببریم؟</h1>
               <p className="welcome-subtitle">درخواستت را بنویس. NavaMind آن را به یک مسیر اجرایی روشن تبدیل می‌کند.</p>
             </div>
@@ -576,7 +578,7 @@ export default function Home() {
           <section className="stats-grid" aria-label="خلاصه عملکرد">
             <div className="stat-card"><div className="stat-icon stat-icon-green"><Activity size={18} /></div><span>وظایف فعال</span><strong>{stats.running.toString().padStart(2, "0")}</strong><small><span className="trend-up">+۲</span> در یک ساعت اخیر</small></div>
             <div className="stat-card"><div className="stat-icon stat-icon-purple"><Check size={18} /></div><span>تکمیل‌شده امروز</span><strong>{stats.done}</strong><small><span className="trend-up">+۱۸٪</span> نسبت به دیروز</small></div>
-            <div className="stat-card"><div className="stat-icon stat-icon-orange"><Wrench size={18} /></div><span>اتصال‌های آماده</span><strong>۰۴</strong><small><span className="status-word">همه سالم</span> در این لحظه</small></div>
+            <div className="stat-card"><div className="stat-icon stat-icon-orange"><Wrench size={18} /></div><span>اتصال‌های آماده</span><strong>{String(readyConnections).padStart(2, "0")}</strong><small><span className="status-word">{readyConnections > 0 ? "فعال" : "در انتظار تنظیم"}</span> در این لحظه</small></div>
             <div className="stat-card stat-card-accent"><div className="stat-orbit"><Zap size={18} /></div><span>زمان پاسخ میانگین</span><strong>۱.۸<span>ثانیه</span></strong><small><span className="trend-up">سریع‌تر</span> با Hermes</small></div>
           </section>
 

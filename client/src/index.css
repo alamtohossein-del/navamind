@@ -142,6 +142,7 @@
 .github-card > svg { color: #627580; }
 .sidebar-footer { display: flex; align-items: center; gap: 7px; padding: 18px 5px 0; color: #70838d; font-size: 9px; }
 .online-dot, .tool-state span, .system-health span { height: 6px; width: 6px; display: inline-block; border-radius: 50%; background: #54e1c1; box-shadow: 0 0 0 4px rgba(84, 225, 193, .09); }
+.online-dot.is-offline { background: #f7b56f; box-shadow: 0 0 0 4px rgba(247, 181, 111, .09); }
 .version-tag { margin-right: auto; color: #4e626d; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .main-canvas { flex: 1; min-width: 0; background: radial-gradient(circle at 72% -15%, rgba(38, 86, 92, .22), transparent 30%), #0a0f18; }
 .topbar { height: 77px; border-bottom: 1px solid #1a2936; display: flex; align-items: center; padding: 0 clamp(20px, 4vw, 54px); gap: 16px; }
