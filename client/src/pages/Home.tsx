@@ -31,6 +31,7 @@ import {
   Sparkles,
   Terminal,
   Timer,
+  Trash2,
   Upload,
   Wrench,
   X,
@@ -237,6 +238,7 @@ export default function Home() {
   );
   const trpcUtils = trpc.useUtils();
   const taskUpsert = trpc.tasks.upsert.useMutation();
+  const taskRemove = trpc.tasks.remove.useMutation();
   const taskExecute = trpc.tasks.execute.useMutation();
   const upsertTask = taskUpsert.mutateAsync;
   const connectionState = (key: "modelGateway" | "browserUse" | "github" | "telegram") =>
@@ -303,6 +305,18 @@ export default function Home() {
   }, [taskFilter, tasks]);
 
   const selectedTask = tasks.find(task => task.id === selectedTaskId);
+
+  const removeTask = (task: Task) => {
+    setTasks(current => current.filter(item => item.id !== task.id));
+    setSelectedTaskId(current => current === task.id ? null : current);
+    if (isAuthenticated && serverSyncReady && !serverSyncError) {
+      void taskRemove.mutateAsync({ clientId: String(task.id) }).catch(() => {
+        setNotice("حذف ابری انجام نشد؛ وظیفه از Local mode حذف شد.");
+      });
+    } else {
+      setNotice("وظیفه از workspace حذف شد.");
+    }
+  };
 
   const submitTask = (event: FormEvent) => {
     event.preventDefault();
@@ -534,6 +548,7 @@ export default function Home() {
                     <div className={`task-status-mark ${task.status}`}><TaskStatusIcon status={task.status} /></div>
                     <div className="task-main"><div className="task-title-line"><h3>{task.title}</h3><StatusBadge status={task.status} /></div><p>{task.detail}</p><div className="task-meta"><span><Clock3 size={13} />{task.time}</span><span><Globe2 size={13} />{task.channel}</span></div></div>
                     <div className="task-progress-wrap"><strong>{task.progress}%</strong><div className="task-progress"><span style={{ width: `${task.progress}%` }} /></div></div>
+                    <button className="task-delete-button" onClick={event => { event.stopPropagation(); removeTask(task); }} aria-label={`حذف وظیفه ${task.title}`}><Trash2 size={14} /></button>
                   </article>
                 ))}
                 {visibleTasks.length === 0 && <div className="empty-task-state"><Check size={18} /><span>در این فیلتر وظیفه‌ای وجود ندارد.</span></div>}
