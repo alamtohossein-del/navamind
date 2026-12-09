@@ -166,6 +166,7 @@ function eventLabel(event: string) {
   if (event === "running") return "شروع اجرا";
   if (event === "queued") return "در صف اجرا";
   if (event === "done" || event === "completed") return "تکمیل شد";
+  if (event === "error") return "خطا در اجرا";
   return event;
 }
 

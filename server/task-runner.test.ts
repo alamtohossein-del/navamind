@@ -22,4 +22,11 @@ describe("task runner", () => {
     await expect(executeTask(7, { clientId: "task-2", title: "کار کامل", detail: "جزئیات", channel: "پنل وب" })).resolves.toMatchObject({ status: "done", detail: "نتیجه آماده شد" });
     expect(recordTaskEvent).toHaveBeenLastCalledWith(7, expect.objectContaining({ clientId: "task-2", event: "done", progress: 100 }));
   });
+
+  it("keeps a failed execution retryable and records an error event", async () => {
+    vi.mocked(generateWithModelGateway).mockRejectedValueOnce(new Error("gateway timeout"));
+    await expect(executeTask(7, { clientId: "task-3", title: "کار ناموفق", detail: "جزئیات", channel: "پنل وب" })).resolves.toMatchObject({ status: "queued" });
+    expect(upsertTaskForUser).toHaveBeenCalledTimes(2);
+    expect(recordTaskEvent).toHaveBeenLastCalledWith(7, expect.objectContaining({ clientId: "task-3", event: "error", detail: "gateway timeout", progress: 20 }));
+  });
 });

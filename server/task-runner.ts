@@ -13,10 +13,27 @@ export async function executeTask(userId: number, input: { clientId: string; tit
   });
 
   await recordTaskEvent(userId, { clientId: input.clientId, event: "running", detail: "وظیفه شروع شد", progress: 20 });
-  const result = await generateWithModelGateway({
-    messages: [{ role: "user", content: input.title }],
-    maxTokens: 512,
-  });
+  let result: Awaited<ReturnType<typeof generateWithModelGateway>>;
+  try {
+    result = await generateWithModelGateway({
+      messages: [{ role: "user", content: input.title }],
+      maxTokens: 512,
+    });
+  } catch (error) {
+    const errorDetail = error instanceof Error ? error.message.slice(0, 500) : "خطای ناشناخته در Model Gateway";
+    const retryDetail = "اجرای وظیفه با خطا متوقف شد؛ برای تلاش دوباره آماده است";
+    await upsertTaskForUser(userId, {
+      clientId: input.clientId,
+      title: input.title,
+      detail: retryDetail,
+      status: "queued",
+      progress: 20,
+      channel: input.channel,
+      taskTime: "در صف",
+    });
+    await recordTaskEvent(userId, { clientId: input.clientId, event: "error", detail: errorDetail, progress: 20 });
+    return { status: "queued" as const, detail: retryDetail };
+  }
   const detail = result.status === "completed"
     ? result.text.slice(0, 500)
     : "وظیفه ثبت شد؛ برای اجرای هوشمند، Model Gateway را تنظیم کنید";

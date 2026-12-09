@@ -253,6 +253,7 @@ h1 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.045em; line-height: 1.
 .history-dot { width: 7px; height: 7px; border-radius: 50%; background: #f7b56f; box-shadow: 0 0 0 3px rgba(247, 181, 111, .1); }
 .history-dot-running { background: #54e1c1; box-shadow: 0 0 0 3px rgba(84, 225, 193, .1); }
 .history-dot-done, .history-dot-completed { background: #a695ff; box-shadow: 0 0 0 3px rgba(166, 149, 255, .1); }
+.history-dot-error { background: #f39a9a; box-shadow: 0 0 0 3px rgba(243, 154, 154, .1); }
 .history-event strong, .history-event p { display: block; }
 .history-event strong { color: #cfe2df; font-size: 9px; }
 .history-event p { color: #70858d; font-size: 8px; margin: 3px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
