@@ -221,21 +221,25 @@ function ToolRow({
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
-  const connectionsQuery = trpc.connections.status.useQuery();
+  const connectionsQuery = trpc.connections.status.useQuery(undefined, { staleTime: 60_000, gcTime: 10 * 60_000 });
   const latestCommitQuery = trpc.github.latestCommit.useQuery({ owner: "alamtohossein-del", repo: "navamind" }, {
     enabled: isAuthenticated,
     retry: false,
     refetchOnWindowFocus: false,
+    staleTime: 2 * 60_000,
+    gcTime: 15 * 60_000,
   });
   const taskQuery = trpc.tasks.list.useQuery(undefined, {
     enabled: isAuthenticated,
     retry: false,
     refetchOnWindowFocus: false,
+    staleTime: 15_000,
+    gcTime: 5 * 60_000,
   });
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
   const taskHistoryQuery = trpc.tasks.history.useQuery(
     { clientId: selectedTaskId === null ? "-" : String(selectedTaskId), limit: 50 },
-    { enabled: isAuthenticated && selectedTaskId !== null, retry: false, refetchOnWindowFocus: false },
+    { enabled: isAuthenticated && selectedTaskId !== null, retry: false, refetchOnWindowFocus: false, staleTime: 15_000, gcTime: 5 * 60_000 },
   );
   const trpcUtils = trpc.useUtils();
   const taskUpsert = trpc.tasks.upsert.useMutation();
