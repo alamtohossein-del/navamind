@@ -449,6 +449,18 @@ export default function Home() {
         </header>
 
         <div className="content-wrap">
+          {activeNav === "تنظیمات" && <section className="panel settings-panel">
+            <div className="panel-heading"><div><p className="section-kicker">RUNTIME CONFIG</p><h2>تنظیمات اتصال‌ها</h2></div><button className="panel-icon-button" onClick={() => setActiveNav("اتاق فرمان")} aria-label="بازگشت به اتاق فرمان"><X size={15} /></button></div>
+            <div className="settings-grid">
+              {[
+                ["پایگاه داده", connectionsQuery.data?.database, "DATABASE_URL"],
+                ["Telegram", connectionsQuery.data?.telegram, "TELEGRAM_WEBHOOK_SECRET + TELEGRAM_USER_ID"],
+                ["Browser Use", connectionsQuery.data?.browserUse, "BROWSER_USE_ENDPOINT + TOKEN + ALLOWED_DOMAINS"],
+                ["Model Gateway", connectionsQuery.data?.modelGateway, "MODEL_GATEWAY_PROVIDER + ENDPOINT + MODEL"],
+                ["GitHub", connectionsQuery.data?.github, "GITHUB_TOKEN + ALLOWED_REPOSITORIES"],
+              ].map(([label, ready, envName]) => <div className="settings-row" key={String(label)}><div><strong>{label}</strong><small>{envName}</small></div><span className={ready ? "settings-ready" : "settings-disabled"}>{ready ? "آماده" : "غیرفعال"}</span></div>)}
+            </div>
+          </section>}
           <section className="welcome-row">
             <div>
               <p className="eyebrow"><span className="eyebrow-dot" /> چهارشنبه، ۱۹ آذر ۱۴۰۵</p>

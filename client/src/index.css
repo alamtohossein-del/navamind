@@ -200,6 +200,15 @@ h1 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.045em; line-height: 1.
 .panel-heading { min-height: 73px; padding: 17px 19px 12px; display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid #1b2a36; }
 .section-kicker { color: #63808a; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; margin-bottom: 6px; }
 .panel h2 { color: #e7f3f2; font-size: 15px; letter-spacing: -.02em; margin-bottom: 0; }
+.settings-panel { margin-bottom: 14px; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #1b2a36; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 19px; background: #101923; }
+.settings-row strong, .settings-row small { display: block; }
+.settings-row strong { color: #dcebea; font-size: 11px; }
+.settings-row small { color: #617781; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 5px; direction: ltr; text-align: right; }
+.settings-ready, .settings-disabled { border-radius: 99px; padding: 5px 8px; font-size: 9px; white-space: nowrap; }
+.settings-ready { color: #9ce8d4; background: #163b36; }
+.settings-disabled { color: #9aabb0; background: #202c34; }
 .panel-link { display: flex; align-items: center; gap: 5px; color: #6f9e9b; border: 0; background: transparent; font-size: 10px; margin-top: 12px; }
 .panel-link:hover { color: #a6e5d8; }
 .task-panel-actions { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
