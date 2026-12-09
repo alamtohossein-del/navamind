@@ -285,10 +285,13 @@ export default function Home() {
 
   useEffect(() => {
     if (!isAuthenticated || !serverSyncReady || serverSyncError || tasks.length === 0) return;
-    void Promise.all(tasks.map(task => upsertTask(toPersistedTask(task)))).catch(() => {
-      setServerSyncError(true);
-      setNotice("ذخیره‌سازی ابری موقتاً در دسترس نیست؛ داده‌های محلی حفظ شدند.");
-    });
+    const timer = window.setTimeout(() => {
+      void Promise.all(tasks.map(task => upsertTask(toPersistedTask(task)))).catch(() => {
+        setServerSyncError(true);
+        setNotice("ذخیره‌سازی ابری موقتاً در دسترس نیست؛ داده‌های محلی حفظ شدند.");
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
   }, [isAuthenticated, serverSyncReady, serverSyncError, tasks, upsertTask]);
 
   useEffect(() => {
